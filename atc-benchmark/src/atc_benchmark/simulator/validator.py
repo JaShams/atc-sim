@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from math import cos, radians, sin
+from math import cos, isfinite, radians, sin
 from typing import TypeGuard
 
 from .models import ALLOWED_ACTION_TYPES, WorldState
@@ -18,7 +18,12 @@ def _angle_delta_deg(a: float, b: float) -> float:
 
 
 def _is_number(value: object) -> TypeGuard[int | float]:
-    return isinstance(value, int | float) and not isinstance(value, bool)
+    if not isinstance(value, int | float) or isinstance(value, bool):
+        return False
+    try:
+        return isfinite(value)
+    except OverflowError:  # JSON integers can exceed the simulator's float range.
+        return False
 
 
 def _closest_inbound_arrival_final_distance(world: WorldState) -> float | None:
@@ -85,7 +90,7 @@ def validate_actions(world: WorldState, actions: list[dict]) -> tuple[list[dict]
             continue
         if not isinstance(cs, str) or cs not in world.aircraft:
             reason = "unknown_aircraft"
-        elif atype not in ALLOWED_ACTION_TYPES:
+        elif not isinstance(atype, str) or atype not in ALLOWED_ACTION_TYPES:
             reason = "invalid_action_type"
         elif cs in seen and atype != "no_op":
             reason = "contradictory_commands"
@@ -123,6 +128,8 @@ def validate_actions(world: WorldState, actions: list[dict]) -> tuple[list[dict]
                 reason = "runway_occupied"
             elif atype == "clear_for_takeoff" and cs not in world.airport.departure_queue:
                 reason = "not_in_departure_queue"
+            elif atype == "clear_for_takeoff" and (ac.role != "departure" or ac.status != "waiting_departure"):
+                reason = "not_waiting_departure"
             elif atype == "clear_for_takeoff":
                 closest = _closest_inbound_arrival_final_distance(world)
                 if closest is not None and closest < world.rules.runway_arrival_protection_nm:
@@ -130,11 +137,13 @@ def validate_actions(world: WorldState, actions: list[dict]) -> tuple[list[dict]
             elif atype == "go_around" and ac.status not in {"on_final", "airborne"}:
                 reason = "not_on_approach"
             elif atype == "hold_at_waypoint":
-                if not isinstance(action.get("waypoint"), str) or not action.get("waypoint"):
+                if ac.status not in {"airborne", "on_final", "go_around", "airborne_departure", "holding"}:
+                    reason = "not_airborne"
+                elif not isinstance(action.get("waypoint"), str) or not action.get("waypoint"):
                     reason = "invalid_waypoint"
                 elif action.get("waypoint") not in known_waypoints:
                     reason = "unknown_waypoint"
-                elif action.get("turn_direction") not in {"left", "right"}:
+                elif action.get("turn_direction") not in ("left", "right"):
                     reason = "invalid_turn_direction"
                 elif not _is_number(action.get("leg_length_nm")) or action["leg_length_nm"] <= 0:
                     reason = "invalid_leg_length"
