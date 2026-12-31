@@ -43,7 +43,7 @@ def detect_decision_points(
         })
 
     for c in detect_conflicts(world) if conflicts is None else conflicts:
-        out.append({"type": "active_conflict", **c})
+        out.append({**c, "type": "active_conflict"})
     for c in predict_conflicts(world) if predictions is None else predictions:
         out.append(dict(c))
 

@@ -211,9 +211,13 @@ def predict_conflicts(world: WorldState) -> list[dict]:
     predictions: list[dict] = []
     ac_list = [a for a in world.aircraft.values() if a.status in CONFLICT_RELEVANT_STATUSES]
     step = max(world.tick_sec, 1)
-    candidate_pairs = list(_candidate_pairs(ac_list, world.rules.min_horizontal_nm))
-    for a, b in candidate_pairs:
-        for t in range(step, world.rules.lookahead_seconds + step, step):
+    # Bound relative travel over the entire forecast. Uniform wind cancels
+    # between projected positions. Include extended wake minima as well.
+    max_speed = max((abs(ac.speed_kt) for ac in ac_list), default=0)
+    horizon = world.rules.lookahead_seconds
+    gate = max(world.rules.min_horizontal_nm, 7.0) + 2 * max_speed * horizon / 3600
+    for a, b in _candidate_pairs(ac_list, gate):
+        for t in range(step, horizon + 1, step):
             ax, ay, aa = _project_aircraft(a, t, world.weather.wind_dir_deg, world.weather.wind_speed_kt)
             bx, by, ba = _project_aircraft(b, t, world.weather.wind_dir_deg, world.weather.wind_speed_kt)
             h = hypot(ax - bx, ay - by)

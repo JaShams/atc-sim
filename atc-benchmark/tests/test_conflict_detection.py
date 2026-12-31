@@ -3,6 +3,7 @@ from itertools import combinations
 
 from atc_benchmark.paths import resolve_scenario_path
 from atc_benchmark.simulator.conflict_detection import _candidate_pairs, detect_conflicts, predict_conflicts
+from atc_benchmark.simulator.decision_points import detect_decision_points
 from atc_benchmark.simulator.engine import load_world
 
 
@@ -14,6 +15,22 @@ def test_detect_conflict_from_scenario():
     world.aircraft["ARR2"].y_nm = 1
     conflicts = detect_conflicts(world)
     assert conflicts
+    assert "active_conflict" in {dp["type"] for dp in detect_decision_points(world)}
+    assert conflicts[0]["type"] == "loss_of_separation"
+
+
+def test_prediction_gate_accounts_for_closing_speed_and_respects_horizon():
+    world = load_world(resolve_scenario_path("scenarios/crossing_conflict_001.json"))
+    a, b = world.aircraft["ARR1"], world.aircraft["ARR2"]
+    a.x_nm, b.x_nm = -8, 8
+    a.y_nm = b.y_nm = 0
+    a.speed_kt = b.speed_kt = 270
+    a.heading_deg, b.heading_deg = 90, 270
+    # The aircraft start three 7 NM spatial cells apart. They will be
+    # 3.25 NM apart at 85 seconds and 2.5 NM apart at 90 seconds.
+    assert predict_conflicts(world)[0]["in_seconds"] == 90
+    world.rules.lookahead_seconds = 89
+    assert not predict_conflicts(world)
 
 
 def test_predict_conflict_uses_lookahead_window():
