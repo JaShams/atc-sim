@@ -120,4 +120,4 @@ class LLMAgent:
             return {"actions": [response_text]}
         if not isinstance(payload, dict):
             return {"actions": [payload]}
-        return {"actions": payload.get("actions", [])}
+        return {"actions": payload.get("actions")}

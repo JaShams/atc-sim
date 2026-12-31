@@ -67,12 +67,12 @@ def _is_too_high_for_approach(world: WorldState, aircraft, along_final_nm: float
     return aircraft.altitude_ft > ceiling_ft
 
 
-def validate_actions(world: WorldState, actions: list[dict]) -> tuple[list[dict], list[dict]]:
+def validate_actions(world: WorldState, actions: list[dict], *, runway_reserved: bool = False) -> tuple[list[dict], list[dict]]:
     valid, invalid = [], []
     seen: set[str] = set()
     projected_time = world.time_sec
     projected_runway_release_sec = world.airport.runway_occupied_until_sec
-    if world.airport.runway_occupied_by and projected_runway_release_sec is None:
+    if runway_reserved or (world.airport.runway_occupied_by and projected_runway_release_sec is None):
         projected_runway_release_sec = projected_time + world.tick_sec
     layout = world.airport.layout if isinstance(world.airport.layout, dict) else {}
     known_waypoints = {
