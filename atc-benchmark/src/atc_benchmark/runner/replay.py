@@ -8,6 +8,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from atc_benchmark.paths import resolve_scenario_path
+from atc_benchmark.runtime import invocation_due
 from atc_benchmark.simulator.engine import SimulationStepper, load_world, scenario_hash
 
 
@@ -28,8 +29,13 @@ def replay(scenario: Path, trace: Path, score: dict) -> dict:
     if manifest["trace_version"] != 2 or scenario_hash(scenario) != manifest["scenario_hash"]:
         raise ValueError("Trace version or scenario hash mismatch")
     world = load_world(scenario)
-    if (world.tick_sec != manifest["tick_sec"] or world.command_delay_seed != manifest["command_delay_seed"]
-            or asdict(world.rules) != manifest["rules_config"] or asdict(world.scoring) != manifest["scoring_config"]):
+    if (
+        world.tick_sec != manifest["tick_sec"]
+        or world.command_delay_seed != manifest["command_delay_seed"]
+        or json.loads(scenario.read_text(encoding="utf-8")).get("seed") != manifest["scenario_seed"]
+        or asdict(world.rules) != manifest["rules_config"]
+        or asdict(world.scoring) != manifest["scoring_config"]
+    ):
         raise ValueError("Simulator configuration mismatch")
 
     stepper = SimulationStepper(world)
@@ -43,15 +49,12 @@ def replay(scenario: Path, trace: Path, score: dict) -> dict:
                 raise ValueError("Unexpected tick after episode end")
             original = json.loads(line)
             if not live:
-                context = stepper.begin_tick()
-                invoke = bool(context["decision_points"]) if interval is None else stepper.tick_id % interval == 0
+                invoke = invocation_due(stepper, interval)
                 if len(original["submissions"]) != int(invoke):
                     raise ValueError(f"Invocation schedule mismatch at tick {stepper.tick_id}")
             for submission in original["submissions"]:
                 _resubmit(stepper, submission)
-            record = stepper.finish_tick()
-            if interval is not None:
-                record["tick_explanation_obj"].call_reason.type = "periodic" if original["submissions"] else "none"
+            stepper.finish_tick(periodic=interval is not None)
             if live and any(ac.status == "terminal_failure" for ac in world.aircraft.values()):
                 reason = "aircraft_lost"
             elif stepper.is_complete():

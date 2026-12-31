@@ -1,5 +1,6 @@
 import asyncio
 import json
+import sys
 from pathlib import Path
 
 import pytest
@@ -9,6 +10,7 @@ from atc_benchmark.agents.noop_agent import NoOpAgent
 from atc_benchmark.agents.probes import CrashingAgent, MalformedActions
 from atc_benchmark.paths import scenarios_dir
 from atc_benchmark.runner.batch_evaluate import _expected_baseline_pass
+from atc_benchmark.runner.batch_evaluate import main as batch_main
 from atc_benchmark.runner.live_server import LiveGameServer
 from atc_benchmark.runner.replay import replay
 from atc_benchmark.runner.run_scenario import build_agent, build_manifest
@@ -23,6 +25,25 @@ def test_ranges_require_available_finite_metrics():
         assert _expected_baseline_pass(row, {"score": [0, 101], metric: [0, 1]}) is False
     for bounds in ([0], None, [True, 150], [0, "100"], [0, float("inf")], [110, 100]):
         assert _expected_baseline_pass(row, {"score": bounds}) is False
+
+
+def test_strict_batch_records_missing_measurement_before_failing(tmp_path, monkeypatch):
+    scenario = json.loads((scenarios_dir() / "crossing_conflict_001.json").read_text())
+    scenario["scenario_metadata"]["expected_baseline_ranges"] = {
+        "evaluation.mission.completed": [0, 0], "nonexistent": [0, 10],
+    }
+    (tmp_path / "case.json").write_text(json.dumps(scenario))
+    output = tmp_path / "batch"
+    monkeypatch.setattr(sys, "argv", [
+        "atc-batch", "--agents", "heuristic-v1", "--scenarios-dir", str(tmp_path),
+        "--max-ticks", "1", "--output-dir", str(output), "--strict-ranges",
+    ])
+    with pytest.raises(SystemExit, match="1/1 runs failed"):
+        batch_main()
+    summary = json.loads((output / "summary.json").read_text())
+    assert summary["agent"] == "heuristic-v1"
+    assert summary["expected_baseline_failures"] == 1
+    assert summary["scenarios"][0]["expected_baseline_errors"] == ["nonexistent: missing or unavailable"]
 
 
 def test_recorded_mock_model_replay_with_delay_and_tampering(tmp_path, monkeypatch):

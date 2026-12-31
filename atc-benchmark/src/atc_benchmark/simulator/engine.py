@@ -7,10 +7,10 @@ import random
 from copy import deepcopy
 from pathlib import Path
 
-from atc_benchmark.agents.base import extract_actions
 from atc_benchmark.environment import observation_for
 from atc_benchmark.evaluation import Evaluator
 from atc_benchmark.paths import resolve_scenario_path
+from atc_benchmark.runtime import run_episode
 
 from .conflict_detection import detect_conflicts, predict_conflicts
 from .conflict_detection import point_in_polygon as _point_in_polygon
@@ -994,7 +994,7 @@ class SimulationStepper:
             return None, invalid[0]
         return (enqueued[0] if enqueued else None), None
 
-    def finish_tick(self) -> dict:
+    def finish_tick(self, *, periodic: bool = False) -> dict:
         world = self.world
         cur = self._current
         if cur is None:
@@ -1046,6 +1046,8 @@ class SimulationStepper:
             invalid=invalid,
             cumulative_score_components=self.cumulative_score_components,
         )
+        if periodic:
+            explanation.call_reason.type = "periodic" if observation is not None else "none"
         self.evaluator.sample(world, due_actions)
         record = {
             "tick_id": self.tick_id,
@@ -1100,7 +1102,7 @@ class SimulationStepper:
         }
 
     def finalize(self, reason: str | None = None) -> None:
-        self.termination_reason = reason or ("completed" if self.is_complete() else "timeout")
+        self.termination_reason = reason or ("completed" if self.is_complete() else "stopped")
         _finalize_tick_outcomes(self.world, self.tick_records)
         if self.tick_records:
             self.tick_records[-1]["terminal"] = self.terminal_record()
@@ -1163,53 +1165,21 @@ def run(
     *, interval_ticks: int | None = None,
 ) -> dict:
     """Run at decision points by default, or periodically starting at tick zero."""
-    if interval_ticks is not None and (type(interval_ticks) is not int or interval_ticks < 1):
-        raise ValueError("interval_ticks must be a positive integer")
-    if max_ticks < 0:
-        raise ValueError("max_ticks must be nonnegative")
+    stepper = SimulationStepper(world)
+    run_episode(stepper, agent, max_ticks, interval_ticks)
     if manifest is not None:
         manifest = {**manifest, "max_ticks": max_ticks, "interval_ticks": interval_ticks}
-    stepper = SimulationStepper(world)
-    for tick in range(max_ticks):
-        ctx = stepper.begin_tick()
-        invoke = bool(ctx["decision_points"]) if interval_ticks is None else tick % interval_ticks == 0
-        if invoke:
-            obs = stepper.observe()
-            try:
-                agent_output = agent.act(deepcopy(obs))
-            except Exception as exc:  # noqa: BLE001
-                stepper.submit_actions(
-                    [],
-                    malformed=[{
-                        "action": None,
-                        "reason": "agent_exception",
-                        "exception_type": type(exc).__name__,
-                        "exception_message": str(exc),
-                    }],
-                    observation=obs,
-                    agent_exception={"type": type(exc).__name__, "message": str(exc)},
-                )
-            else:
-                raw_actions, malformed = extract_actions(agent_output)
-                stepper.submit_actions(raw_actions, malformed=malformed, observation=obs)
-        record = stepper.finish_tick()
-        if interval_ticks is not None:
-            record["tick_explanation_obj"].call_reason.type = "periodic" if invoke else "none"
-        if stepper.is_complete():
-            break
-
-    stepper.finalize()
     stepper.write_trace(trace_path)
     return stepper.build_score(manifest)
 
 
 def scenario_hash(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    return hashlib.sha256(resolve_scenario_path(path).read_bytes()).hexdigest()
 
 
 def load_world(path: Path) -> WorldState:
     path = resolve_scenario_path(path)
-    data = json.loads(path.read_text())
+    data = json.loads(path.read_text(encoding="utf-8"))
     validate_scenario_document(data, path)
     ac = {a["callsign"]: Aircraft(**a) for a in data["aircraft"]}
     for aircraft in ac.values():

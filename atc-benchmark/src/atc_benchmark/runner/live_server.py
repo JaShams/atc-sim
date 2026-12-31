@@ -28,7 +28,7 @@ def list_levels(scenarios_root: Path | None = None) -> list[dict[str, Any]]:
     levels: list[dict[str, Any]] = []
     for scenario_path in sorted(root.glob("*.json")):
         try:
-            doc = json.loads(scenario_path.read_text())
+            doc = json.loads(scenario_path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             continue
         metadata = doc.get("scenario_metadata", {}) if isinstance(doc, dict) else {}

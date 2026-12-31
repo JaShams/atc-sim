@@ -21,6 +21,7 @@ def main() -> None:
     parser.add_argument("--output-dir", default="outputs/batch")
     parser.add_argument("--max-ticks", type=int, default=300)
     parser.add_argument("--interval-ticks", type=int, help="Call controllers every N ticks starting at tick 0")
+    parser.add_argument("--strict-ranges", action="store_true", help="Exit with failure after writing any out-of-range or unavailable expectations")
     args = parser.parse_args()
 
     agent_names = [name.strip() for name in args.agents.split(",") if name.strip()] if args.agents else [args.agent]
@@ -42,7 +43,7 @@ def main() -> None:
     tag_counter: Counter[str] = Counter()
     tier_counter: Counter[str] = Counter()
     for scenario in scenarios:
-        scenario_doc = json.loads(scenario.read_text())
+        scenario_doc = json.loads(scenario.read_text(encoding="utf-8"))
         metadata = scenario_doc.get("scenario_metadata", {})
         tags = metadata.get("tags", [])
         tier = metadata.get("difficulty_tier")
@@ -80,7 +81,9 @@ def main() -> None:
             row["expected_baseline_pass"] = None if expected_ranges == {} else not row["expected_baseline_errors"]
             rows.append(row)
 
+    failures = sum(r["expected_baseline_pass"] is False for r in rows)
     summary = {
+        "expected_baseline_failures": failures,
         "agent": agent_names[0] if not multi_agent else None,
         "agents": agent_names,
         "count": len(rows),
@@ -119,6 +122,11 @@ def main() -> None:
         for row in rows:
             writer.writerow({**row, "evaluation": json.dumps(row["evaluation"]),
                              "expected_baseline_errors": json.dumps(row["expected_baseline_errors"])})
+    if failures:
+        message = f"{failures}/{len(rows)} runs failed expected ranges. See {out / 'summary.json'}"
+        if args.strict_ranges:
+            raise SystemExit(message)
+        print(message)
 
 
 def _expected_baseline_pass(row: dict, expected_ranges: dict) -> bool | None:
