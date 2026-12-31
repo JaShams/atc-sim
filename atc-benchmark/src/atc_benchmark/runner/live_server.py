@@ -144,6 +144,7 @@ class LiveGameServer:
         self.stepper = SimulationStepper(world)
         self.scenario = scenario
         self.manifest = build_manifest(scenario, world, "live", self.max_ticks)
+        self.manifest["tick_interval_sec"] = self.tick_interval_sec
         self.level_active = True
         self.level_serial += 1
         self.paused = False
@@ -164,7 +165,13 @@ class LiveGameServer:
             if not self.level_active or self.stepper is None or self.scenario is None:
                 return
             stepper = self.stepper
-            stepper.finalize()
+            reason = {
+                "max_ticks_reached": "timeout",
+                "all_traffic_handled": "completed",
+                "ended_by_user": "abandoned",
+                "aircraft_lost": "aircraft_lost",
+            }[outcome]
+            stepper.finalize(reason)
             score = stepper.build_score(self.manifest)
             score.setdefault("metrics", {})["session_outcome"] = outcome
             metadata = (self.manifest or {}).get("scenario_metadata", {})
@@ -247,7 +254,7 @@ class LiveGameServer:
                 response = {"type": "control_ack", "status": "ended", "ok": True, "session_id": self.session_id}
                 control_status = "ended"
             else:
-                if self.stepper is None or not self.level_active:
+                if self.stepper is None or not self.level_active or self.ended or self.stepper.tick_id >= self.max_ticks:
                     response = {"type": "command_ack", "ok": False, "status": "nack", "reason": "no_active_level"}
                 else:
                     response = handle_ws_envelope(self.stepper, payload)
@@ -281,13 +288,21 @@ class LiveGameServer:
                     stepper.begin_tick()
                     record = stepper.finish_tick()
                     event = stepper.record_to_event(record)
-                    event["tick_id"] = stepper.tick_id - 1
+                    # Publish the same boundary as the running score. Preview
+                    # is tick zero. On disk, tick IDs index executed intervals.
+                    event["tick_id"] = stepper.tick_id
+                    event["time"] = stepper.world.time_sec
+                    event["state"] = stepper.world.snapshot()
+                    event["conflicts"] = detect_conflicts(stepper.world)
+                    event["predicted_conflicts"] = predict_conflicts(stepper.world)
                     event["session_id"] = self.session_id
                     event["running_score"] = _running_score_summary(stepper.build_score())
                     if _any_aircraft_lost(stepper.world):
                         outcome = "aircraft_lost"
                     elif stepper.is_complete():
                         outcome = "all_traffic_handled"
+                    elif stepper.tick_id >= self.max_ticks:
+                        outcome = "max_ticks_reached"
 
             if event is not None:
                 await self.transport.publish_envelope({"type": "tick", "session_id": self.session_id, "tick": event})

@@ -3,30 +3,37 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 from collections import Counter
 from pathlib import Path
+from typing import Any
 
 from atc_benchmark.paths import resolve_scenario_path, scenarios_dir
-from atc_benchmark.runner.run_scenario import build_agent, build_manifest
+from atc_benchmark.runner.run_scenario import BATCH_AGENTS, build_agent, build_manifest, invocation_interval
 from atc_benchmark.simulator.engine import load_world, run
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--scenarios-dir", default="scenarios")
-    parser.add_argument("--agent", choices=["heuristic", "noop", "random", "llm"], default="heuristic")
+    parser.add_argument("--agent", choices=BATCH_AGENTS, default="heuristic")
     parser.add_argument("--agents", help="Comma-separated agents to compare, e.g. heuristic,noop,random")
     parser.add_argument("--output-dir", default="outputs/batch")
     parser.add_argument("--max-ticks", type=int, default=300)
+    parser.add_argument("--interval-ticks", type=int, help="Call controllers every N ticks starting at tick 0")
     args = parser.parse_args()
 
     agent_names = [name.strip() for name in args.agents.split(",") if name.strip()] if args.agents else [args.agent]
-    invalid_agents = sorted(set(agent_names) - {"heuristic", "noop", "random", "llm"})
+    invalid_agents = sorted(set(agent_names) - set(BATCH_AGENTS))
+    if not agent_names or len(agent_names) != len(set(agent_names)):
+        parser.error("Specify one or more distinct agents")
     if invalid_agents:
         raise SystemExit(f"unknown agents: {', '.join(invalid_agents)}")
 
     scenarios_root = resolve_scenario_path(Path(args.scenarios_dir)) if args.scenarios_dir != "scenarios" else scenarios_dir()
     scenarios = sorted(scenarios_root.glob("*.json"))
+    if not scenarios:
+        parser.error(f"No scenarios found in {scenarios_root}")
     out = Path(args.output_dir)
     out.mkdir(parents=True, exist_ok=True)
     multi_agent = len(agent_names) > 1
@@ -51,7 +58,8 @@ def main() -> None:
             score_dir.mkdir(parents=True, exist_ok=True)
             trace_dir.mkdir(parents=True, exist_ok=True)
             manifest = build_manifest(scenario, world, agent_name, args.max_ticks)
-            result = run(world, build_agent(agent_name), args.max_ticks, trace_dir / f"{scenario.stem}.jsonl", manifest=manifest)
+            result = run(world, build_agent(agent_name), args.max_ticks, trace_dir / f"{scenario.stem}.jsonl",
+                         manifest=manifest, interval_ticks=invocation_interval(agent_name, args.interval_ticks))
             (score_dir / f"{scenario.stem}.json").write_text(json.dumps(result, indent=2))
             row = {
                 "scenario": scenario.name,
@@ -66,11 +74,14 @@ def main() -> None:
                 "tags": tags,
                 "difficulty_tier": tier,
             }
-            row["expected_baseline_pass"] = _expected_baseline_pass(row, expected_ranges)
+            row["evaluation"] = result["evaluation"]
+            available = {**result["efficiency"], **result["metrics"], **row}
+            row["expected_baseline_errors"] = _range_errors(available, expected_ranges)
+            row["expected_baseline_pass"] = None if expected_ranges == {} else not row["expected_baseline_errors"]
             rows.append(row)
 
     summary = {
-        "agent": args.agent if not multi_agent else None,
+        "agent": agent_names[0] if not multi_agent else None,
         "agents": agent_names,
         "count": len(rows),
         "average_score": (sum(r["score"] for r in rows) / len(rows)) if rows else 0,
@@ -98,24 +109,40 @@ def main() -> None:
                 "malformed_agent_outputs_count",
                 "throughput_ops_per_hour",
                 "expected_baseline_pass",
+                "expected_baseline_errors",
+                "evaluation",
                 "tags",
                 "difficulty_tier",
             ],
         )
         writer.writeheader()
-        writer.writerows(rows)
+        for row in rows:
+            writer.writerow({**row, "evaluation": json.dumps(row["evaluation"]),
+                             "expected_baseline_errors": json.dumps(row["expected_baseline_errors"])})
 
 
 def _expected_baseline_pass(row: dict, expected_ranges: dict) -> bool | None:
-    if not expected_ranges:
-        return None
+    return None if expected_ranges == {} else not _range_errors(row, expected_ranges)
+
+
+def _range_errors(row: dict, expected_ranges: dict) -> list[str]:
+    def numeric(value: object) -> bool:
+        return type(value) is int or (type(value) is float and math.isfinite(value))
+
+    if not isinstance(expected_ranges, dict):
+        return ["expected_baseline_ranges must be an object"]
+    errors = []
     for metric, bounds in expected_ranges.items():
-        if metric not in row or not isinstance(bounds, list) or len(bounds) != 2:
-            continue
-        lower, upper = bounds
-        if row[metric] < lower or row[metric] > upper:
-            return False
-    return True
+        value: Any = row
+        for key in metric.split("."):
+            value = value.get(key) if isinstance(value, dict) else None
+        if not isinstance(bounds, list) or len(bounds) != 2 or not all(map(numeric, bounds)) or bounds[0] > bounds[1]:
+            errors.append(f"{metric}: invalid bounds")
+        elif not numeric(value):
+            errors.append(f"{metric}: missing or unavailable")
+        elif not bounds[0] <= value <= bounds[1]:
+            errors.append(f"{metric}: outside range")
+    return errors
 
 
 if __name__ == "__main__":

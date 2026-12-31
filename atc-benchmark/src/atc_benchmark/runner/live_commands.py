@@ -54,10 +54,11 @@ def process_command(stepper: SimulationStepper, command: dict[str, Any], *, tran
         return _nack(
             transport,
             invalid.get("reason", "invalid_command"),
-            details={"rejected_action": invalid.get("action", command)},
+            details={"rejected_action": invalid.get("action", command), "command_id": invalid.get("command_id")},
         )
     details: dict[str, Any] = {"accepted_action": command}
     if enqueued is not None:
+        details["command_id"] = enqueued["command_id"]
         details["issued_at_sec"] = enqueued["issued_at_sec"]
         details["scheduled_execution_time_sec"] = enqueued["scheduled_execution_time_sec"]
     return CommandAck(ok=True, status="ack", transport=transport, details=details).to_dict()

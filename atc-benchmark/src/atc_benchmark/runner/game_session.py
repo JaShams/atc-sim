@@ -52,6 +52,10 @@ def build_mission_debrief(score: dict, *, outcome_override: str | None = None) -
     timeout = bool(metrics.get("emergency_unhandled_count") and successful_ops == 0)
     if outcome_override is not None:
         outcome = outcome_override
+    elif score.get("evaluation", {}).get("mission", {}).get("timeout"):
+        outcome = "timeout"
+    elif score.get("evaluation", {}).get("mission", {}).get("failed"):
+        outcome = "failure"
     elif loss_sep == 0 and emergency_unhandled == 0:
         outcome = "success"
     elif timeout:
@@ -73,12 +77,13 @@ def build_mission_debrief(score: dict, *, outcome_override: str | None = None) -
 
 
 class GameSession:
-    def __init__(self, world, agent, *, max_ticks: int, trace_path: Path, manifest: dict | None = None) -> None:
+    def __init__(self, world, agent, *, max_ticks: int, trace_path: Path, manifest: dict | None = None, interval_ticks: int | None = None) -> None:
         self.world = world
         self.agent = agent
         self.max_ticks = max_ticks
         self.trace_path = trace_path
         self.manifest = manifest or {}
+        self.interval_ticks = interval_ticks
 
     def start_briefing(self) -> str:
         metadata = self.manifest.get("scenario_metadata", {}) if isinstance(self.manifest, dict) else {}
@@ -96,7 +101,7 @@ class GameSession:
         return "\n".join(lines)
 
     def run(self) -> dict:
-        return run(self.world, self.agent, self.max_ticks, self.trace_path, manifest=self.manifest)
+        return run(self.world, self.agent, self.max_ticks, self.trace_path, manifest=self.manifest, interval_ticks=self.interval_ticks)
 
     def mission_debrief(self, score: dict) -> MissionDebrief:
         return build_mission_debrief(score)

@@ -2,9 +2,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import platform
 import subprocess
 import sys
+from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -14,14 +16,25 @@ from atc_benchmark.agents.human_agent import HumanAgent
 from atc_benchmark.agents.llm_agent import LLMAgent
 from atc_benchmark.agents.noop_agent import NoOpAgent
 from atc_benchmark.agents.random_valid_action_agent import RandomValidActionAgent
+from atc_benchmark.agents.reference_agent import ReferenceAgent
 from atc_benchmark.paths import resolve_scenario_path
 from atc_benchmark.runner.game_session import GameSession
 from atc_benchmark.simulator.engine import load_world, scenario_hash
 
+BATCH_AGENTS = ("heuristic", "heuristic-v1", "reference", "noop", "random", "llm")
+
+
+def invocation_interval(name: str, ticks: int | None) -> int | None:
+    if ticks is None and name == "reference":
+        return 1
+    return ticks
+
 
 def build_agent(name: str, *, human_timeout_sec: float = 30.0, human_max_retries: int = 3):
-    if name == "heuristic":
+    if name in {"heuristic", "heuristic-v1"}:
         return HeuristicAgent()
+    if name == "reference":
+        return ReferenceAgent()
     if name == "noop":
         return NoOpAgent()
     if name == "random":
@@ -33,8 +46,8 @@ def build_agent(name: str, *, human_timeout_sec: float = 30.0, human_max_retries
     raise ValueError(f"unknown agent: {name}")
 
 
-def _git_metadata(scenario: Path) -> dict[str, object]:
-    root = scenario.resolve().parents[1]
+def _git_metadata() -> dict[str, object]:
+    root = Path(__file__).resolve().parent
     metadata: dict[str, object] = {"git_commit": None, "git_dirty": None, "git_metadata_error": None}
     try:
         commit = subprocess.run(
@@ -59,10 +72,16 @@ def _git_metadata(scenario: Path) -> dict[str, object]:
 
 def agent_config(agent_name: str, *, human_timeout_sec: float, human_max_retries: int) -> dict[str, object]:
     config: dict[str, object] = {"name": agent_name}
+    if agent_name in {"heuristic", "heuristic-v1", "reference"}:
+        config["version"] = 1
     if agent_name == "random":
         config["seed"] = 0
     if agent_name == "llm":
-        config["client"] = "stub"
+        if "ATC_LLM_MOCK_RESPONSE" in os.environ:
+            config["client"] = "mock"
+        else:
+            config.update(client="http", model=os.getenv("ATC_LLM_MODEL", "llama3"),
+                          timeout_sec=float(os.getenv("ATC_LLM_TIMEOUT_SEC", "20")))
     if agent_name == "human":
         config["timeout_sec"] = human_timeout_sec
         config["max_retries"] = human_max_retries
@@ -78,16 +97,20 @@ def build_manifest(
     human_timeout_sec: float = 30.0,
     human_max_retries: int = 3,
 ) -> dict:
-    scenario_doc = json.loads(scenario.read_text())
+    scenario = resolve_scenario_path(scenario)
+    scenario_doc = json.loads(scenario.read_text(encoding="utf-8"))
     manifest = {
+        "trace_version": 2,
         "scenario_file": scenario.name,
         "scenario_hash": scenario_hash(scenario),
         "agent_name": agent_name,
         "agent_config": agent_config(agent_name, human_timeout_sec=human_timeout_sec, human_max_retries=human_max_retries),
         "max_ticks": max_ticks,
         "tick_sec": world.tick_sec,
-        "rules_config": world.rules.__dict__.copy(),
-        "scoring_config": world.scoring.__dict__.copy(),
+        "scenario_seed": scenario_doc.get("seed"),
+        "command_delay_seed": world.command_delay_seed,
+        "rules_config": asdict(world.rules),
+        "scoring_config": asdict(world.scoring),
         "package": {"name": "atc-benchmark", "version": __version__},
         "runtime": {
             "python_version": sys.version,
@@ -96,7 +119,7 @@ def build_manifest(
         },
         "scenario_metadata": scenario_doc.get("scenario_metadata", {}),
     }
-    manifest.update(_git_metadata(scenario))
+    manifest.update(_git_metadata())
     return manifest
 
 
@@ -105,13 +128,14 @@ def main() -> None:
     parser.add_argument("scenario")
     parser.add_argument(
         "--agent",
-        choices=["heuristic", "noop", "random", "llm", "human"],
+        choices=[*BATCH_AGENTS, "human"],
         default="heuristic",
         help="Controller policy (human enters interactive commands each tick).",
     )
     parser.add_argument("--trace", default="outputs/traces/trace.jsonl")
     parser.add_argument("--score", default="outputs/scores/score.json")
     parser.add_argument("--max-ticks", type=int, default=300)
+    parser.add_argument("--interval-ticks", type=int, help="Call the controller every N ticks starting at tick 0")
 
     parser.add_argument(
         "--human-timeout-sec",
@@ -147,6 +171,7 @@ def main() -> None:
         max_ticks=args.max_ticks,
         trace_path=Path(args.trace),
         manifest=manifest,
+        interval_ticks=invocation_interval(args.agent, args.interval_ticks),
     )
     print(session.start_briefing())
     result = session.run()
