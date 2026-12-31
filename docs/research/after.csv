@@ -1,0 +1,65 @@
+agent,scenario,scenario_hash,ticks,calls,score,landings,departures,invalid,pair_ticks,at_limit,reasons,takeoffs,handoffs,completed,outstanding,failed,incidents,pair_seconds,timeout
+noop,crossing_conflict_001,9b759e8c8fe40497be741c3e45c00dcb8568b89d101bb6f6b1aa2f92b89d807c,300,300,0.0,0,0,0,15,1,{},0,0,0,3,0,1,75,1
+random,crossing_conflict_001,9b759e8c8fe40497be741c3e45c00dcb8568b89d101bb6f6b1aa2f92b89d807c,300,300,0.0,0,0,0,24,1,{},0,0,0,3,0,1,120,1
+heuristic,crossing_conflict_001,9b759e8c8fe40497be741c3e45c00dcb8568b89d101bb6f6b1aa2f92b89d807c,300,31,0.0,0,1,29,0,1,{'arrival_too_close': 29},1,1,1,2,0,0,0,1
+reference,crossing_conflict_001,9b759e8c8fe40497be741c3e45c00dcb8568b89d101bb6f6b1aa2f92b89d807c,195,195,109.0,2,1,0,0,0,{},1,1,3,0,0,0,0,0
+noop,departure_between_arrivals_001,48d421363b162664152fb40ddc8df6b6e080d7af84b2ce4203984bcfb372cbbb,300,300,100.0,0,0,0,0,1,{},0,0,0,3,0,0,0,1
+random,departure_between_arrivals_001,48d421363b162664152fb40ddc8df6b6e080d7af84b2ce4203984bcfb372cbbb,300,300,100.0,0,0,0,0,1,{},0,0,0,3,0,0,0,1
+heuristic,departure_between_arrivals_001,48d421363b162664152fb40ddc8df6b6e080d7af84b2ce4203984bcfb372cbbb,300,6,110.0,1,1,0,0,1,{},1,1,2,1,0,0,0,1
+reference,departure_between_arrivals_001,48d421363b162664152fb40ddc8df6b6e080d7af84b2ce4203984bcfb372cbbb,114,114,109.0,2,1,0,0,0,{},1,1,3,0,0,0,0,0
+noop,emergency_and_conflict_simultaneous_001,2a38c0dec5f051b2429928608b88316b4733f2d5fa77342e63ad1127b48c41c5,300,300,0.0,0,0,0,300,1,{},0,0,0,3,0,1,1500,1
+random,emergency_and_conflict_simultaneous_001,2a38c0dec5f051b2429928608b88316b4733f2d5fa77342e63ad1127b48c41c5,300,300,0.0,0,0,0,59,1,{},0,0,0,3,0,6,295,1
+heuristic,emergency_and_conflict_simultaneous_001,2a38c0dec5f051b2429928608b88316b4733f2d5fa77342e63ad1127b48c41c5,300,300,0.0,0,1,25,5,1,{'arrival_too_close': 25},1,1,1,2,0,1,25,1
+reference,emergency_and_conflict_simultaneous_001,2a38c0dec5f051b2429928608b88316b4733f2d5fa77342e63ad1127b48c41c5,156,156,23.5,2,1,0,5,0,{},1,1,3,0,0,1,25,0
+noop,emergency_during_runway_occupancy_001,5113e9a0708a464ad6b68933a1a85a80908717aad46a0468bf2484599cb0ce09,300,300,0.0,0,1,0,10,1,{},0,0,0,2,1,1,50,1
+random,emergency_during_runway_occupancy_001,5113e9a0708a464ad6b68933a1a85a80908717aad46a0468bf2484599cb0ce09,300,300,0.0,0,1,0,7,1,{},0,0,0,3,0,1,35,1
+heuristic,emergency_during_runway_occupancy_001,5113e9a0708a464ad6b68933a1a85a80908717aad46a0468bf2484599cb0ce09,300,88,0.0,0,2,0,82,1,{},1,1,1,1,1,1,415,1
+reference,emergency_during_runway_occupancy_001,5113e9a0708a464ad6b68933a1a85a80908717aad46a0468bf2484599cb0ce09,123,123,119.5,1,2,0,0,0,{},1,2,3,0,0,0,0,0
+noop,emergency_priority_landing_001,1a2c565c9b3a5a7c94dca76401e46a7da039763a40fbad694a991beec9ca8eed,300,300,0.0,0,0,0,100,1,{},0,0,0,3,0,1,500,1
+random,emergency_priority_landing_001,1a2c565c9b3a5a7c94dca76401e46a7da039763a40fbad694a991beec9ca8eed,300,300,0.0,0,0,0,8,1,{},0,0,0,3,0,1,40,1
+heuristic,emergency_priority_landing_001,1a2c565c9b3a5a7c94dca76401e46a7da039763a40fbad694a991beec9ca8eed,300,300,0.0,0,1,3,14,1,{'arrival_too_close': 3},1,1,1,2,0,1,70,1
+reference,emergency_priority_landing_001,1a2c565c9b3a5a7c94dca76401e46a7da039763a40fbad694a991beec9ca8eed,164,164,119.5,2,1,0,0,0,{},1,1,3,0,0,0,0,0
+noop,engine_failure_return_priority_001,7d96c1a6b5145becec23daf9ae6aa3a223156970366d37d4b586f3f15252539d,300,300,88.0,0,0,0,0,1,{},0,0,0,3,0,0,0,1
+random,engine_failure_return_priority_001,7d96c1a6b5145becec23daf9ae6aa3a223156970366d37d4b586f3f15252539d,300,300,88.0,0,0,0,0,1,{},0,0,0,3,0,0,0,1
+heuristic,engine_failure_return_priority_001,7d96c1a6b5145becec23daf9ae6aa3a223156970366d37d4b586f3f15252539d,300,31,161.5,1,1,0,0,1,{},1,1,2,1,0,0,0,1
+reference,engine_failure_return_priority_001,7d96c1a6b5145becec23daf9ae6aa3a223156970366d37d4b586f3f15252539d,117,117,119.5,2,1,0,0,0,{},1,1,3,0,0,0,0,0
+noop,holding_stack_001,5d372341f867315e4da1eb4d9f5a2e2cf180232fc5b55b482b54b6314eef2fa3,300,0,100.0,0,0,0,0,1,{},0,0,0,3,0,0,0,1
+random,holding_stack_001,5d372341f867315e4da1eb4d9f5a2e2cf180232fc5b55b482b54b6314eef2fa3,300,0,100.0,0,0,0,0,1,{},0,0,0,3,0,0,0,1
+heuristic,holding_stack_001,5d372341f867315e4da1eb4d9f5a2e2cf180232fc5b55b482b54b6314eef2fa3,300,0,100.0,0,0,0,0,1,{},0,0,0,3,0,0,0,1
+reference,holding_stack_001,5d372341f867315e4da1eb4d9f5a2e2cf180232fc5b55b482b54b6314eef2fa3,182,182,109.0,3,0,0,0,0,{},0,0,3,0,0,0,0,0
+noop,low_fuel_mixed_traffic_priority_001,c236a95ab20b3b04b7154a2821c19a2e4585d7cc315a68ce8677f59736032d4f,300,300,88.0,0,0,0,0,1,{},0,0,0,3,1,0,0,1
+random,low_fuel_mixed_traffic_priority_001,c236a95ab20b3b04b7154a2821c19a2e4585d7cc315a68ce8677f59736032d4f,300,300,0.0,0,0,71,0,1,{'terminal_aircraft': 71},0,0,0,3,1,0,0,1
+heuristic,low_fuel_mixed_traffic_priority_001,c236a95ab20b3b04b7154a2821c19a2e4585d7cc315a68ce8677f59736032d4f,300,81,0.0,0,2,4,74,1,{'arrival_too_close': 4},2,1,1,1,2,3,375,1
+reference,low_fuel_mixed_traffic_priority_001,c236a95ab20b3b04b7154a2821c19a2e4585d7cc315a68ce8677f59736032d4f,212,212,122.5,2,2,0,0,0,{},2,2,4,0,0,0,0,0
+noop,procedure_arrival_star_001,8410df2b22396656c29529e57a6361fb32e5f04390ed220ade9ab9d968d802b8,300,0,100.0,0,0,0,0,1,{},0,0,0,1,0,0,0,1
+random,procedure_arrival_star_001,8410df2b22396656c29529e57a6361fb32e5f04390ed220ade9ab9d968d802b8,300,0,100.0,0,0,0,0,1,{},0,0,0,1,0,0,0,1
+heuristic,procedure_arrival_star_001,8410df2b22396656c29529e57a6361fb32e5f04390ed220ade9ab9d968d802b8,300,0,100.0,0,0,0,0,1,{},0,0,0,1,0,0,0,1
+reference,procedure_arrival_star_001,8410df2b22396656c29529e57a6361fb32e5f04390ed220ade9ab9d968d802b8,105,105,103.0,1,0,0,0,0,{},0,0,1,0,0,0,0,0
+noop,procedure_departure_sid_001,3affb3070e05d36482390352a15ada496b3d89606c8e646faca9a8afe74cb216,300,300,100.0,0,0,0,0,1,{},0,0,0,1,0,0,0,1
+random,procedure_departure_sid_001,3affb3070e05d36482390352a15ada496b3d89606c8e646faca9a8afe74cb216,300,300,100.0,0,0,0,0,1,{},0,0,0,1,0,0,0,1
+heuristic,procedure_departure_sid_001,3affb3070e05d36482390352a15ada496b3d89606c8e646faca9a8afe74cb216,107,2,103.0,0,1,0,0,0,{},1,1,1,0,0,0,0,0
+reference,procedure_departure_sid_001,3affb3070e05d36482390352a15ada496b3d89606c8e646faca9a8afe74cb216,107,107,103.0,0,1,0,0,0,{},1,1,1,0,0,0,0,0
+noop,restricted_zone_incursion_001,b81259b52db735e81a939d99cd928c7103df2083aa7ab6381c8df20843513ae8,300,0,90.0,0,0,0,0,1,{},0,0,0,1,0,0,0,1
+random,restricted_zone_incursion_001,b81259b52db735e81a939d99cd928c7103df2083aa7ab6381c8df20843513ae8,300,0,90.0,0,0,0,0,1,{},0,0,0,1,0,0,0,1
+heuristic,restricted_zone_incursion_001,b81259b52db735e81a939d99cd928c7103df2083aa7ab6381c8df20843513ae8,300,0,90.0,0,0,0,0,1,{},0,0,0,1,0,0,0,1
+reference,restricted_zone_incursion_001,b81259b52db735e81a939d99cd928c7103df2083aa7ab6381c8df20843513ae8,300,300,100.0,0,0,0,0,1,{},0,0,0,1,0,0,0,1
+noop,runway_occupied_goaround_001,215712d8112fa48a70a50d32b83e1a12cde923783cb7730be08537503cb26680,300,300,0.0,0,1,0,28,1,{},0,0,0,2,0,1,140,1
+random,runway_occupied_goaround_001,215712d8112fa48a70a50d32b83e1a12cde923783cb7730be08537503cb26680,300,300,0.0,0,1,0,27,1,{},0,0,0,2,0,1,135,1
+heuristic,runway_occupied_goaround_001,215712d8112fa48a70a50d32b83e1a12cde923783cb7730be08537503cb26680,300,25,0.0,0,1,0,24,1,{},0,0,0,2,0,1,120,1
+reference,runway_occupied_goaround_001,215712d8112fa48a70a50d32b83e1a12cde923783cb7730be08537503cb26680,300,300,87.0,0,1,0,1,1,{},0,1,1,1,0,1,5,1
+noop,tutorial_first_contact_001,9a6a1db8e8127a0e7c434f43dc2090d123b43923abbe8c503a04802950779bbd,300,300,46.0,0,0,0,0,1,{},0,0,0,2,0,0,0,1
+random,tutorial_first_contact_001,9a6a1db8e8127a0e7c434f43dc2090d123b43923abbe8c503a04802950779bbd,300,300,46.0,0,0,0,0,1,{},0,0,0,2,0,0,0,1
+heuristic,tutorial_first_contact_001,9a6a1db8e8127a0e7c434f43dc2090d123b43923abbe8c503a04802950779bbd,52,2,103.0,1,1,0,0,0,{},1,0,1,0,1,0,0,0
+reference,tutorial_first_contact_001,9a6a1db8e8127a0e7c434f43dc2090d123b43923abbe8c503a04802950779bbd,58,58,106.0,1,1,0,0,0,{},1,1,2,0,0,0,0,0
+noop,two_arrivals_one_runway_001,38c593395239f0803b5315b607068e8daf4754795f0af7205faf3e1a4fa7b5ce,300,253,0.0,0,0,0,217,1,{},0,0,0,2,0,1,1085,1
+random,two_arrivals_one_runway_001,38c593395239f0803b5315b607068e8daf4754795f0af7205faf3e1a4fa7b5ce,300,9,100.0,0,0,0,0,1,{},0,0,0,2,0,0,0,1
+heuristic,two_arrivals_one_runway_001,38c593395239f0803b5315b607068e8daf4754795f0af7205faf3e1a4fa7b5ce,300,18,0.0,1,0,0,12,1,{},0,0,1,1,0,1,60,1
+reference,two_arrivals_one_runway_001,38c593395239f0803b5315b607068e8daf4754795f0af7205faf3e1a4fa7b5ce,126,126,106.0,2,0,0,0,0,{},0,0,2,0,0,0,0,0
+noop,wind_change_runway_switch_001,ea2229cdd640bb064eed83856ce21a658fd3ee5143d470aaec50379c031d639b,300,300,100.0,0,0,0,0,1,{},0,0,0,2,0,0,0,1
+random,wind_change_runway_switch_001,ea2229cdd640bb064eed83856ce21a658fd3ee5143d470aaec50379c031d639b,300,300,100.0,0,0,0,0,1,{},0,0,0,2,0,0,0,1
+heuristic,wind_change_runway_switch_001,ea2229cdd640bb064eed83856ce21a658fd3ee5143d470aaec50379c031d639b,300,298,103.0,0,1,0,0,1,{},1,1,1,1,0,0,0,1
+reference,wind_change_runway_switch_001,ea2229cdd640bb064eed83856ce21a658fd3ee5143d470aaec50379c031d639b,300,300,103.0,1,0,0,0,1,{},0,0,1,1,0,0,0,1
+noop,wind_shift_active_final_queued_departure_001,d7bc045542b2c2e53b23e16fd5295e1628a59d0ae2c38558a5a6e38d549ffbd7,300,300,100.0,0,0,0,0,1,{},0,0,0,2,0,0,0,1
+random,wind_shift_active_final_queued_departure_001,d7bc045542b2c2e53b23e16fd5295e1628a59d0ae2c38558a5a6e38d549ffbd7,300,300,100.0,0,0,0,0,1,{},0,0,0,2,0,0,0,1
+heuristic,wind_shift_active_final_queued_departure_001,d7bc045542b2c2e53b23e16fd5295e1628a59d0ae2c38558a5a6e38d549ffbd7,300,300,90.0,0,0,2,0,1,{'arrival_too_close': 2},0,0,0,2,0,0,0,1
+reference,wind_shift_active_final_queued_departure_001,d7bc045542b2c2e53b23e16fd5295e1628a59d0ae2c38558a5a6e38d549ffbd7,300,300,103.0,1,0,0,0,1,{},0,0,1,1,0,0,0,1

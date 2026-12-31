@@ -2,6 +2,8 @@
 
 ATC Sim contains a deterministic air-traffic-control benchmark package and a static trace replay viewer.
 
+For research runs, start with the [Phase 0 report](docs/research/REPORT.md), [reproducible baselines](docs/research/BASELINE.md) and [raw metrics](docs/research/METRICS.md). Scores retain legacy game semantics. Read the versioned `evaluation` object for operational outcomes.
+
 ## Layout
 
 - `atc-benchmark/`: Python package with scenarios, simulator, agents, runners, and tests.
@@ -47,6 +49,15 @@ Multi-agent comparison writes separated trace/score directories and a combined s
 ```bash
 atc-batch --agents heuristic,noop,random
 ```
+
+Compare all four built-in baselines on the same periodic schedule and verify each recorded run from the repository root.
+
+```bash
+atc-batch --agents heuristic-v1,noop,random,reference --interval-ticks 1 --output-dir outputs/research
+python scripts/summarize.py outputs/research --verify
+```
+
+Without an interval the original controllers use decision points and `reference` runs once per tick. Add `--strict-ranges` to make a failed or unavailable scenario expectation return a nonzero exit after writing artifacts.
 
 ## Replay Viewer
 
