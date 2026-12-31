@@ -25,7 +25,7 @@ from .explain import (
     TickOutcome,
     tick_explanation_to_dict,
 )
-from .models import Aircraft, AirportState, RulesConfig, ScoringConfig, Weather, WorldState
+from .models import TERMINAL_STATUSES, Aircraft, AirportState, RulesConfig, ScoringConfig, Weather, WorldState
 from .scenario_validation import validate_scenario_document
 from .validator import validate_actions
 
@@ -231,6 +231,8 @@ def advance(world: WorldState) -> list[dict]:
     events: list[dict] = []
     dt_hr = world.tick_sec / 3600
     for ac in world.aircraft.values():
+        if ac.status in TERMINAL_STATUSES:
+            continue
         _update_managed_route(world, ac)
         if ac.status in {"airborne", "on_final", "go_around", "rolling", "airborne_departure", "holding"}:
             if ac.role == "arrival" and ac.clearance == "cleared_to_land" and ac.status == "on_final":
@@ -809,7 +811,7 @@ class SimulationStepper:
     records the tick, and advances the world.
     """
 
-    TERMINAL_STATUSES = {"landed", "exited_airspace", "terminal_failure"}
+    TERMINAL_STATUSES = TERMINAL_STATUSES
 
     def __init__(self, world: WorldState) -> None:
         self.world = world

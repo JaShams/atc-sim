@@ -4,6 +4,8 @@ from copy import deepcopy
 from dataclasses import dataclass, field
 from typing import Any
 
+TERMINAL_STATUSES = frozenset({"landed", "exited_airspace", "terminal_failure"})
+
 ALLOWED_ACTION_TYPES = {
     "assign_heading",
     "assign_altitude",

@@ -11,9 +11,7 @@ from .simulator.conflict_detection import (
     horizontal_distance_nm,
     point_in_polygon,
 )
-from .simulator.models import Aircraft, WorldState
-
-_TERMINAL = {"landed", "exited_airspace", "terminal_failure"}
+from .simulator.models import TERMINAL_STATUSES, Aircraft, WorldState
 
 
 def _outcome(ac: Aircraft) -> str:
@@ -21,7 +19,7 @@ def _outcome(ac: Aircraft) -> str:
         return "failed"
     if (ac.role == "arrival" and ac.status == "landed") or (ac.role == "departure" and ac.handed_off):
         return "completed"
-    return "failed" if ac.status in _TERMINAL else "outstanding"
+    return "failed" if ac.status in TERMINAL_STATUSES else "outstanding"
 
 
 class _Safety:
@@ -79,7 +77,7 @@ class _Safety:
             "emergencies": {
                 ac.callsign: {
                     "subtype": ac.emergency_subtype or "generic",
-                    "outcome": ac.status if ac.status in _TERMINAL else "outstanding",
+                    "outcome": ac.status if ac.status in TERMINAL_STATUSES else "outstanding",
                 }
                 for ac in world.aircraft.values() if ac.emergency
             },
@@ -112,7 +110,7 @@ class Evaluator:
             if cs in self.first_status:
                 continue
             self.first_status[cs] = ac.status
-            if ac.status not in _TERMINAL and not ac.handed_off:
+            if ac.status not in TERMINAL_STATUSES and not ac.handed_off:
                 self.goals[cs] = "land" if ac.role == "arrival" else "handoff"
 
     def submit(self, actions: list[dict], invalid: list[dict], malformed: list[dict], *, invoked: bool = False) -> None:

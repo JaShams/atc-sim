@@ -69,6 +69,18 @@ def test_submission_lifetime_and_pending_cancellation():
     assert stepper.build_score()["evaluation"]["control"]["cancelled"] == 1
 
 
+def test_terminated_traffic_rejects_assignments_and_stops_route_progress():
+    world = load_world(scenarios_dir() / "procedure_arrival_star_001.json")
+    aircraft = next(iter(world.aircraft.values()))
+    aircraft.status = "terminal_failure"
+    stepper = SimulationStepper(world)
+    before = world.snapshot()["aircraft"]
+    _, invalid = stepper.submit_command({"type": "assign_speed", "aircraft": aircraft.callsign, "speed_kt": 215})
+    assert invalid["reason"] == "terminal_aircraft"
+    stepper.finish_tick()
+    assert before == world.snapshot()["aircraft"]
+
+
 def test_split_submission_cannot_double_book_a_runway():
     world = load_world(scenarios_dir() / "procedure_departure_sid_001.json")
     world.aircraft["NEW"] = Aircraft("NEW", "departure", 0, 0, 0, 0, 270, status="waiting_departure")

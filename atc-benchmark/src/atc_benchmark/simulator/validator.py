@@ -3,7 +3,7 @@ from __future__ import annotations
 from math import cos, isfinite, radians, sin
 from typing import TypeGuard
 
-from .models import ALLOWED_ACTION_TYPES, WorldState
+from .models import ALLOWED_ACTION_TYPES, TERMINAL_STATUSES, WorldState
 
 TAKEOFF_RUNWAY_OCCUPANCY_SEC = 35
 LANDING_RUNWAY_OCCUPANCY_SEC = 50
@@ -158,6 +158,8 @@ def validate_actions(world: WorldState, actions: list[dict], *, runway_reserved:
                     reason = "not_airborne_departure"
                 elif (ac.x_nm**2 + ac.y_nm**2) ** 0.5 < world.rules.handoff_min_distance_nm:
                     reason = "too_close_for_handoff"
+            if reason is None and ac.status in TERMINAL_STATUSES and atype != "no_op":
+                reason = "terminal_aircraft"
         if reason:
             invalid.append({"action": action, "reason": reason})
         else:

@@ -9,7 +9,7 @@ from pathlib import Path
 from statistics import mean
 
 
-def summarize(root: Path) -> list[dict]:
+def summarize(root: Path, verify: bool = False) -> list[dict]:
     summary = json.loads((root / "summary.json").read_text())
     rows = []
     for item in summary["scenarios"]:
@@ -17,7 +17,15 @@ def summarize(root: Path) -> list[dict]:
         agent = item["agent"]
         folder = root / agent if len(summary["agents"]) > 1 else root
         score = json.loads((folder / "scores" / f"{name}.json").read_text())
-        with (folder / "traces" / f"{name}.jsonl").open(encoding="utf-8") as trace:
+        trace_path = folder / "traces" / f"{name}.jsonl"
+        if verify:
+            from atc_benchmark.paths import scenarios_dir
+            from atc_benchmark.runner.replay import replay
+
+            replay(scenarios_dir() / item["scenario"], trace_path, score)
+            if item["evaluation"] != score["evaluation"]:
+                raise ValueError(f"Batch summary mismatch for {name} / {agent}")
+        with trace_path.open(encoding="utf-8") as trace:
             ticks = [json.loads(line) for line in trace]
         legacy = score["efficiency"]
         row = dict(
@@ -48,8 +56,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--csv", type=Path)
+    parser.add_argument("--verify", action="store_true", help="Replay every episode against the checked-in scenarios")
     args = parser.parse_args()
-    rows = summarize(args.directory)
+    rows = summarize(args.directory, args.verify)
+    if args.verify:
+        print(f"Verified {len(rows)} episodes")
     if args.csv:
         with args.csv.open("w", newline="", encoding="utf-8") as output:
             writer = csv.DictWriter(output, fieldnames=list(rows[0]), lineterminator="\n")
