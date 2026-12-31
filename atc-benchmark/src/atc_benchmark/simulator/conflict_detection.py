@@ -12,6 +12,21 @@ def horizontal_distance_nm(a, b) -> float:
     return hypot(a.x_nm - b.x_nm, a.y_nm - b.y_nm)
 
 
+def point_in_polygon(x_nm: float, y_nm: float, vertices: list[dict]) -> bool:
+    inside = False
+    j = len(vertices) - 1
+    for i in range(len(vertices)):
+        xi = vertices[i]["x_nm"]
+        yi = vertices[i]["y_nm"]
+        xj = vertices[j]["x_nm"]
+        yj = vertices[j]["y_nm"]
+        intersects = ((yi > y_nm) != (yj > y_nm)) and (x_nm < (xj - xi) * (y_nm - yi) / ((yj - yi) or 1e-12) + xi)
+        if intersects:
+            inside = not inside
+        j = i
+    return inside
+
+
 def _project_aircraft(ac, seconds: int, wind_dir_deg: float = 0.0, wind_speed_kt: float = 0.0) -> tuple[float, float, float]:
     dt_hr = seconds / 3600
     rad = radians(ac.heading_deg)
