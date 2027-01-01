@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { makeSample } from './sample';
 
 const DEFAULT_LIVE_ENDPOINT = 'ws://localhost:8080/live';
 
@@ -436,12 +437,19 @@ export default function useViewerState() {
     setLoadStatus(statusText || `Loaded ${parsedTrace.length} ticks. Score file optional.`);
   }, []);
 
+  const loadSample = useCallback(() => {
+    setScore(null);
+    applyParsedTrace(makeSample(), 'Sample replay');
+  }, [applyParsedTrace]);
+
+  useEffect(loadSample, [loadSample]);
+
   // Load trace files
   const loadTraceFile = useCallback(async (file) => {
     if (!file) return;
     try {
       const parsedTrace = await parseJsonl(file);
-      applyParsedTrace(parsedTrace);
+      applyParsedTrace(parsedTrace, file.name);
     } catch (err) {
       setLoadStatus(`Failed to parse files: ${err.message}`);
     }
@@ -580,12 +588,17 @@ export default function useViewerState() {
   }, [currentMode, traceEvents.length, resetScopeView, radarScopeRangeNm]);
 
   const handleModeChange = useCallback((mode) => {
+    setIsPlaying(false);
+    if (mode === 'live' && traceEvents[0]?.sample) {
+      setTraceEvents([]);
+      setCurrentTickIndex(0);
+      setSelectedCallsign(null);
+    }
     setCurrentMode(mode);
     const isLive = mode === 'live';
-    setLoadStatus(isLive
-      ? 'Live mode uses a stable tactical scope with preset range rings.'
-      : 'Replay mode loads files from disk.'
-    );
+    if (isLive) setLoadStatus('Awaiting connection');
+    else if (!traceEvents.length) loadSample();
+    else setLoadStatus('Replay ready');
     if (!isLive) {
       // Disconnect live transport
       if (liveSocketRef.current) liveSocketRef.current.close();
@@ -598,7 +611,7 @@ export default function useViewerState() {
       setLiveConnectionState(false);
       setLiveRunState('Disconnected');
     }
-  }, []);
+  }, [traceEvents, loadSample]);
 
   const selectAircraftForCommand = useCallback((callsign) => {
     setSelectedCallsign(callsign || null);
@@ -1120,6 +1133,7 @@ export default function useViewerState() {
     setFilterSafety,
     setFilterLargeDelta,
     setRadarView,
+    loadSample,
     loadTraceFile,
     loadScoreFile,
     loadLastRun,

@@ -1,14 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Stage, Layer, Rect, Line, Circle, Text, Group } from 'react-konva';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Stage, Layer, Rect, Line, Circle, Text, Group, Path } from 'react-konva';
 import { humanize, runwayWorldPoints } from './useViewerState';
 
 const MONO = '"JetBrains Mono", "Fira Code", Consolas, monospace';
 
-// STARS-style presentation: dark scope, green datablocks, blue-white targets,
-// red conflict alert, amber emergencies, dim gray-blue video map.
 const palette = {
-  void: '#06090b',
-  fdb: '#2ee66b',
+  void: '#06121d',
+  fdb: '#56f5da',
   fdbDim: 'rgba(46, 230, 107, 0.55)',
   target: '#b9dcff',
   history: '70, 160, 255',
@@ -19,9 +17,9 @@ const palette = {
   map: 'rgba(140, 162, 178, 0.26)',
   mapStrong: 'rgba(168, 192, 208, 0.45)',
   mapText: 'rgba(150, 175, 190, 0.5)',
-  rings: 'rgba(120, 150, 165, 0.12)',
-  ringText: 'rgba(140, 170, 185, 0.32)',
-  ssa: '#9fe8bb'
+  rings: 'rgba(94, 190, 205, 0.26)',
+  ringText: 'rgba(160, 218, 230, 0.75)',
+  ssa: '#9ac2d5'
 };
 
 const STATUS_CODES = {
@@ -180,7 +178,11 @@ export default function RadarStage({
   // Smooth live mode interpolation
   useEffect(() => {
     const event = traceEvents[currentTickIndex];
-    if (!event) return;
+    if (!event) {
+      setInterpolatedAircraft([]);
+      setTooltip(null);
+      return;
+    }
 
     if (currentMode !== 'live') {
       setInterpolatedAircraft(Object.values(event.state?.aircraft || {}));
@@ -330,7 +332,8 @@ export default function RadarStage({
       panRef.current.dragged = false;
       return;
     }
-    const clickedCallsign = aircraftAtPoint(e.evt.clientX, e.evt.clientY);
+    const pointer = e.evt.changedTouches?.[0] ?? e.evt;
+    const clickedCallsign = aircraftAtPoint(pointer.clientX, pointer.clientY);
     if (clickedCallsign) {
       selectAircraftForCommand(selectedCallsign === clickedCallsign ? null : clickedCallsign);
     } else {
@@ -418,7 +421,8 @@ export default function RadarStage({
       for (const cand of candidates) {
         const blockX = x + cand.dx * 60;
         const blockY = y + cand.dy * 28;
-        let score = cand === candidates[0] ? 0 : 4; // mild preference for the NE default
+        let score = cand === candidates[0] ? 0 : 4;
+        if (blockX < 38 || blockX > size.width - 38 || blockY < 20 || blockY > size.height - 20) score += 200;
         for (const other of interpolatedAircraft) {
           if (other.callsign === ac.callsign) continue;
           const op = projectPoint(other.x_nm, other.y_nm);
@@ -438,7 +442,7 @@ export default function RadarStage({
       placedBlocks.push({ x: x + best.dx * 60, y: y + best.dy * 28 });
     }
     return directions;
-  }, [interpolatedAircraft, projectPoint]);
+  }, [interpolatedAircraft, projectPoint, size]);
 
   const visibleRangeNm = useMemo(() => {
     const scale = getScale();
@@ -447,6 +451,7 @@ export default function RadarStage({
 
   return (
     <div ref={containerRef} className="konva-radar" style={{ position: 'relative' }}>
+      {currentEvent?.sample && <DemoMap x={projectPoint(0, 0).x} y={projectPoint(0, 0).y} scale={getScale()}/>}
       <Stage
         ref={stageRef}
         width={size.width}
@@ -455,13 +460,11 @@ export default function RadarStage({
         onMouseMove={handleStageMouseMove}
         onMouseUp={handleStageMouseUp}
         onClick={handleStageClick}
+        onTap={handleStageClick}
         onWheel={handleStageWheel}
         style={{ cursor: isPanning ? 'grabbing' : 'grab' }}
       >
         <Layer>
-          {/* Background void */}
-          <Rect x={0} y={0} width={size.width} height={size.height} fill={palette.void} />
-
           {/* Range rings and compass rose around the field */}
           <RangeRings
             projectPoint={projectPoint}
@@ -550,11 +553,10 @@ export default function RadarStage({
                   ? palette.caution
                   : (isSelected || isHovered)
                     ? palette.selected
-                    : palette.fdb;
+                    : ac.role === 'departure' ? '#ffc069' : palette.fdb;
 
             const { x, y } = projectPoint(ac.x_nm, ac.y_nm);
             const leader = leaderDirections.get(ac.callsign) || { dx: 1, dy: -1 };
-            const symbolChar = String(ac.role || '').toLowerCase() === 'departure' ? 'D' : 'A';
 
             return (
               <Group key={ac.callsign}>
@@ -569,18 +571,11 @@ export default function RadarStage({
                   />
                 )}
 
-                {/* Position symbol */}
-                <Text
-                  x={x}
-                  y={y}
-                  text={isLanded ? '×' : symbolChar}
-                  fill={isLanded ? palette.landed : isConflict ? palette.conflict : palette.target}
-                  fontFamily={MONO}
-                  fontSize={11}
-                  fontStyle="700"
-                  offsetX={3.5}
-                  offsetY={5.5}
-                />
+                {isLanded ? <Text x={x - 4} y={y - 6} text="×" fill={palette.landed}/> : (
+                  <Path x={x} y={y} rotation={Number(ac.heading_deg) || 0}
+                    data="M0 -11 Q2 -10 2 -4 L2 -2 L10 3 L10 5 L1.6 3 L1 8 L4 10 L4 11 L0 10 L-4 11 L-4 10 L-1 8 L-1.6 3 L-10 5 L-10 3 L-2 -2 L-2 -4 Q-2 -10 0 -11Z"
+                    fill={blockColor} shadowColor={blockColor} shadowBlur={9} shadowOpacity={0.6}/>
+                )}
 
                 {/* Predicted track line: 1 minute of travel at current groundspeed */}
                 {!isLanded && Number(ac.speed_kt) > 0 && (
@@ -659,6 +654,37 @@ export default function RadarStage({
   );
 }
 
+// Illustrative relief for the fictional sample only. Coordinates are in NM.
+const DemoMap = memo(function DemoMap({ x, y, scale }) {
+  const contours = useMemo(() => {
+    const paths = [];
+    for (const [cx, cy, stretch] of [[-67,-34,1.3],[63,34,1.6],[-65,55,1],[39,-69,1]]) {
+      for (let r = 3; r <= 41; r += 1.1) {
+        const points = [];
+        for (let i = 0; i < 360; i++) {
+          const a = i * Math.PI / 180;
+          const d = r * (1 + .12*Math.sin(4*a) + .06*Math.cos(7*a + cy)
+            + .034*Math.sin(13*a + r*.18) + .018*Math.cos(27*a + r*.23) + .008*Math.sin(51*a));
+          points.push((cx + d*Math.cos(a)).toFixed(2) + ',' + (cy + stretch*d*Math.sin(a)).toFixed(2));
+        }
+        paths.push('M' + points.join(' ') + 'Z');
+      }
+    }
+    return paths.join('');
+  }, []);
+  return <svg className="relief" aria-hidden="true">
+    <g transform={`translate(${x} ${y}) scale(${scale})`}>
+      <path d={contours} fill="none" stroke="#33718b" opacity=".34" strokeWidth=".085"/>
+      <path d="M-90 -7L-41 -17L-18 -9L-4 -25L35 -17L52 -31L99 -12 M-18 -9L-21 19L-50 29L-73 60 M-21 19L14 26L35 -17 M14 26L43 11L95 17" stroke="#60a8be" opacity=".35" strokeDasharray=".6 .6" strokeWidth=".12" fill="none"/>
+      {[[-41,-17,'BRAVO'],[-18,-9,'DELTA'],[-4,-25,'KILO'],[35,-17,'SIERA'],[-31,21,'NOVEM'],[14,26,'ROMEO'],[43,11,'ALPHA']].map(([x,y,id]) =>
+        <g key={id} transform={`translate(${x} ${y})`} opacity=".68">
+          <path d="M0 -.55L.5 .35H-.5Z" fill="#091725" stroke="#81afc5" strokeWidth=".11"/>
+          <text y="1.9" textAnchor="middle" fontFamily="monospace" fontSize="1.2" fill="#8bb5cb">{id}</text>
+        </g>)}
+    </g>
+  </svg>;
+});
+
 function RangeRings({ projectPoint, pixelRadiusForNm, size }) {
   const center = projectPoint(0, 0);
   const pxPerNm = pixelRadiusForNm(1);
@@ -707,10 +733,10 @@ function RangeRings({ projectPoint, pixelRadiusForNm, size }) {
 
   const roseTicks = [];
   if (roseRadius && roseRadius > 80) {
-    for (let deg = 0; deg < 360; deg += 10) {
+    for (let deg = 0; deg < 360; deg += 2) {
       const angle = ((deg - 90) * Math.PI) / 180;
       const major = deg % 30 === 0;
-      const inner = roseRadius - (major ? 8 : 4);
+      const inner = roseRadius - (major ? 13 : deg % 10 === 0 ? 8 : 4);
       roseTicks.push(
         <Line
           key={`rose-tick-${deg}`}
@@ -1176,12 +1202,12 @@ function Datablock({ aircraft, x, y, leader, color, isLanded, isConflict, isPred
         text={callsign}
         fill={color}
         fontFamily={MONO}
-        fontSize={11}
+        fontSize={13}
         fontStyle="600"
       />
       <Text
         x={blockX}
-        y={blockY + 13}
+        y={blockY + 16}
         text={line2}
         fill={color}
         fontFamily={MONO}
