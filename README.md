@@ -2,6 +2,8 @@
 
 ATC Sim contains a deterministic air-traffic-control benchmark package and a static trace replay viewer.
 
+For Experiment 001, see the [research protocol and results](RESEARCH.md) and [five-layer architecture](ARCHITECTURE.md).
+
 For research runs, start with the [Phase 0 report](docs/research/REPORT.md), [reproducible baselines](docs/research/BASELINE.md) and [raw metrics](docs/research/METRICS.md). Scores retain legacy game semantics. Read the versioned `evaluation` object for operational outcomes.
 
 ## Layout
