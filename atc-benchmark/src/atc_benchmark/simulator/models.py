@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+from copy import deepcopy
 from dataclasses import dataclass, field
 from typing import Any
+
+TERMINAL_STATUSES = frozenset({"landed", "exited_airspace", "terminal_failure"})
 
 ALLOWED_ACTION_TYPES = {
     "assign_heading",
@@ -165,6 +168,10 @@ class WorldState:
     scoring: ScoringConfig = field(default_factory=ScoringConfig)
     events: list[dict] = field(default_factory=list)
 
+    @property
+    def command_delay_seed(self) -> int:
+        return self.rules.command_delay_seed if self.rules.command_delay_seed is not None else 0
+
     def snapshot(self) -> dict[str, Any]:
         airport: dict[str, Any] = {
             "runway_id": self.airport.runway_id,
@@ -175,7 +182,7 @@ class WorldState:
             "departure_queue": list(self.airport.departure_queue),
         }
         if self.airport.layout is not None:
-            airport["layout"] = self.airport.layout
+            airport["layout"] = deepcopy(self.airport.layout)
         if self.airport.reference_point is not None:
             airport["reference_point"] = dict(self.airport.reference_point)
         if self.airport.display_center is not None:
@@ -186,5 +193,5 @@ class WorldState:
             "time_sec": self.time_sec,
             "airport": airport,
             "weather": self.weather.__dict__.copy(),
-            "aircraft": {k: v.__dict__.copy() for k, v in self.aircraft.items()},
+            "aircraft": {k: deepcopy(vars(v)) for k, v in self.aircraft.items()},
         }

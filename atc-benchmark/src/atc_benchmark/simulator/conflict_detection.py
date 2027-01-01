@@ -12,6 +12,21 @@ def horizontal_distance_nm(a, b) -> float:
     return hypot(a.x_nm - b.x_nm, a.y_nm - b.y_nm)
 
 
+def point_in_polygon(x_nm: float, y_nm: float, vertices: list[dict]) -> bool:
+    inside = False
+    j = len(vertices) - 1
+    for i in range(len(vertices)):
+        xi = vertices[i]["x_nm"]
+        yi = vertices[i]["y_nm"]
+        xj = vertices[j]["x_nm"]
+        yj = vertices[j]["y_nm"]
+        intersects = ((yi > y_nm) != (yj > y_nm)) and (x_nm < (xj - xi) * (y_nm - yi) / ((yj - yi) or 1e-12) + xi)
+        if intersects:
+            inside = not inside
+        j = i
+    return inside
+
+
 def _project_aircraft(ac, seconds: int, wind_dir_deg: float = 0.0, wind_speed_kt: float = 0.0) -> tuple[float, float, float]:
     dt_hr = seconds / 3600
     rad = radians(ac.heading_deg)
@@ -196,9 +211,13 @@ def predict_conflicts(world: WorldState) -> list[dict]:
     predictions: list[dict] = []
     ac_list = [a for a in world.aircraft.values() if a.status in CONFLICT_RELEVANT_STATUSES]
     step = max(world.tick_sec, 1)
-    candidate_pairs = list(_candidate_pairs(ac_list, world.rules.min_horizontal_nm))
-    for a, b in candidate_pairs:
-        for t in range(step, world.rules.lookahead_seconds + step, step):
+    # Bound relative travel over the entire forecast. Uniform wind cancels
+    # between projected positions. Include extended wake minima as well.
+    max_speed = max((abs(ac.speed_kt) for ac in ac_list), default=0)
+    horizon = world.rules.lookahead_seconds
+    gate = max(world.rules.min_horizontal_nm, 7.0) + 2 * max_speed * horizon / 3600
+    for a, b in _candidate_pairs(ac_list, gate):
+        for t in range(step, horizon + 1, step):
             ax, ay, aa = _project_aircraft(a, t, world.weather.wind_dir_deg, world.weather.wind_speed_kt)
             bx, by, ba = _project_aircraft(b, t, world.weather.wind_dir_deg, world.weather.wind_speed_kt)
             h = hypot(ax - bx, ay - by)

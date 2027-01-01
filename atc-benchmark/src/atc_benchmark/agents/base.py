@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from typing import Protocol
 
 
@@ -12,7 +13,13 @@ def extract_actions(agent_result: object) -> tuple[list[dict], list[dict]]:
 
     Returns (actions, invalid_action_records).
     """
-    if not isinstance(agent_result, dict):
+    try:
+        # Reject unserializable and nonfinite responses before validation or
+        # queueing. Do not persist repr() strings with process-specific IDs.
+        json.dumps(agent_result, allow_nan=False)
+    except (TypeError, ValueError, RecursionError, OverflowError):
+        return [], [{"action": None, "reason": "malformed_agent_result"}]
+    if not isinstance(agent_result, dict) or "actions" not in agent_result:
         return [], [{"action": agent_result, "reason": "malformed_agent_result"}]
     actions = agent_result.get("actions", [])
     if not isinstance(actions, list):

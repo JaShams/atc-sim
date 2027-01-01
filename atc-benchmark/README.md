@@ -3,10 +3,12 @@
 ## Minimal v1 design
 
 1. **Deterministic simulator core** with fixed tick updates and JSON scenarios.
-2. **Decision-point driven agent loop** (agent only called when deterministic monitors trigger).
+2. **Configurable invocation** at decision points or every N ticks with `--interval-ticks N`.
 3. **Structured action schema + validator** before state mutation.
 4. **Built-in heuristic baseline agent** for end-to-end benchmark runs.
-5. **Outputs**: score JSON + trace JSONL for replay/debugging.
+5. **Outputs** include score JSON with legacy points and unweighted evaluation v1, plus trace v2 JSONL for replay.
+
+See [research execution and replay](../docs/research/ARCHITECTURE.md) and [reproduction commands](../docs/research/BASELINE.md). The original heuristic is also named `heuristic-v1`. The new `reference` controller defaults to periodic calls every tick.
 
 ## File structure (v1)
 

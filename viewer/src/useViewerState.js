@@ -403,6 +403,16 @@ export default function useViewerState() {
     if (playTimerRef.current) clearInterval(playTimerRef.current);
     playTimerRef.current = null;
 
+    // Version 2 disk traces retain one row per interval. Show the final
+    // boundary as well, without replaying the last interval's commands.
+    const terminal = parsedTrace.at(-1)?.terminal;
+    if (terminal?.state) {
+      parsedTrace = [...parsedTrace, {
+        tick_id: terminal.ticks, time: terminal.state.time_sec, state: terminal.state,
+        conflicts: terminal.conflicts, predicted_conflicts: [], decision_points: [],
+        triggered_events: [], actions: [], invalid_actions: []
+      }];
+    }
     const computedBounds = calculateBounds(parsedTrace);
     setRadarBounds(computedBounds);
 

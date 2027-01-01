@@ -104,6 +104,8 @@ def validate_scenario_document(data: Any, path: Path | str = "<memory>") -> None
         raise ScenarioValidationError(scenario_path, ["scenario must be a JSON object"])
 
     _require_keys(data, REQUIRED_TOP_LEVEL, "scenario", errors)
+    if "seed" in data and type(data["seed"]) is not int:
+        errors.append("seed must be an integer")
     _validate_tick(data, errors)
     _validate_airport(data.get("airport"), errors)
     callsigns = _validate_aircraft(data.get("aircraft"), errors)
@@ -141,7 +143,7 @@ def _is_runway_id(value: Any) -> bool:
 
 def _validate_tick(data: Mapping[str, Any], errors: list[str]) -> None:
     tick_sec = data.get("tick_sec", 5)
-    if not isinstance(tick_sec, int) or tick_sec <= 0:
+    if type(tick_sec) is not int or tick_sec <= 0:
         errors.append("tick_sec must be a positive integer")
 
 
@@ -437,6 +439,8 @@ def _validate_rules(rules: Any, errors: list[str]) -> None:
                     continue
                 _validate_id(zone.get("id"), label, errors)
                 _validate_point_list(zone.get("vertices"), f"{label}.vertices", 3, errors)
+    if rules.get("command_delay_seed") is not None and type(rules["command_delay_seed"]) is not int:
+        errors.append("rules.command_delay_seed must be an integer or null")
     if "pilot_readback_delay_sec" in rules:
         delay = rules["pilot_readback_delay_sec"]
         if not isinstance(delay, Mapping):

@@ -4,12 +4,16 @@ import hashlib
 import json
 import math
 import random
+from copy import deepcopy
 from pathlib import Path
 
-from atc_benchmark.agents.base import extract_actions
+from atc_benchmark.environment import observation_for
+from atc_benchmark.evaluation import Evaluator
 from atc_benchmark.paths import resolve_scenario_path
+from atc_benchmark.runtime import run_episode
 
 from .conflict_detection import detect_conflicts, predict_conflicts
+from .conflict_detection import point_in_polygon as _point_in_polygon
 from .decision_points import detect_decision_points
 from .explain import (
     CallReason,
@@ -21,7 +25,7 @@ from .explain import (
     TickOutcome,
     tick_explanation_to_dict,
 )
-from .models import Aircraft, AirportState, RulesConfig, ScoringConfig, Weather, WorldState
+from .models import TERMINAL_STATUSES, Aircraft, AirportState, RulesConfig, ScoringConfig, Weather, WorldState
 from .scenario_validation import validate_scenario_document
 from .validator import validate_actions
 
@@ -227,6 +231,8 @@ def advance(world: WorldState) -> list[dict]:
     events: list[dict] = []
     dt_hr = world.tick_sec / 3600
     for ac in world.aircraft.values():
+        if ac.status in TERMINAL_STATUSES:
+            continue
         _update_managed_route(world, ac)
         if ac.status in {"airborne", "on_final", "go_around", "rolling", "airborne_departure", "holding"}:
             if ac.role == "arrival" and ac.clearance == "cleared_to_land" and ac.status == "on_final":
@@ -356,21 +362,6 @@ def _update_managed_route(world: WorldState, ac: Aircraft) -> None:
         ac.speed_kt = wp["speed_kt"]
 
 
-def _point_in_polygon(x_nm: float, y_nm: float, vertices: list[dict]) -> bool:
-    inside = False
-    j = len(vertices) - 1
-    for i in range(len(vertices)):
-        xi = vertices[i]["x_nm"]
-        yi = vertices[i]["y_nm"]
-        xj = vertices[j]["x_nm"]
-        yj = vertices[j]["y_nm"]
-        intersects = ((yi > y_nm) != (yj > y_nm)) and (x_nm < (xj - xi) * (y_nm - yi) / ((yj - yi) or 1e-12) + xi)
-        if intersects:
-            inside = not inside
-        j = i
-    return inside
-
-
 def _detect_restricted_zone_crossings(world: WorldState, prior_positions: dict[str, tuple[float, float]], violated: set[tuple[str, str]]) -> list[dict]:
     events: list[dict] = []
     zones = world.rules.restricted_zones or []
@@ -495,7 +486,7 @@ def apply_actions(world: WorldState, actions: list[dict]) -> dict:
             ac.hold_leg_progress_nm = 0.0
             ac.hold_turn_remaining_deg = 0.0
             if ac.status == "holding":
-                ac.status = "airborne"
+                ac.status = "airborne_departure" if ac.role == "departure" else "airborne"
             ac.managed_route_active = False
             ac.manual_override_until_sec = world.time_sec + 120
         elif t == "resume_procedure":
@@ -547,11 +538,13 @@ def _drain_due_actions(world: WorldState, pending_commands: list[dict]) -> list[
     future: list[dict] = []
     for command in pending_commands:
         if world.time_sec >= command["scheduled_execution_time_sec"]:
-            ready.append(command["action"])
+            ready.append(command)
         else:
             future.append(command)
     pending_commands[:] = future
     return ready
+
+
 def apply_events(world: WorldState) -> list[dict]:
     triggered: list[dict] = []
     for event in world.events:
@@ -818,10 +811,14 @@ class SimulationStepper:
     records the tick, and advances the world.
     """
 
-    TERMINAL_STATUSES = {"landed", "exited_airspace", "terminal_failure"}
+    TERMINAL_STATUSES = TERMINAL_STATUSES
 
     def __init__(self, world: WorldState) -> None:
         self.world = world
+        self.evaluator = Evaluator(world)
+        self.termination_reason = "running"
+        self._submissions: list[dict] = []
+        self._next_command_id = 0
         self.invalid_count = 0
         self.malformed_agent_outputs_count = 0
         self.instructions = 0
@@ -863,7 +860,7 @@ class SimulationStepper:
         }
         self.tick_records: list[dict] = []
         self.pending_commands: list[dict] = []
-        self.rng = random.Random(world.rules.command_delay_seed)
+        self.rng = random.Random(world.command_delay_seed)
         self.tick_id = 0
         self._submitted_actions: list[dict] = []
         self._submitted_invalid: list[dict] = []
@@ -871,7 +868,13 @@ class SimulationStepper:
         self._agent_exception: dict | None = None
         self._current: dict | None = None
 
+    def observe(self) -> dict:
+        """Prepare this tick once, even when no decision point fires."""
+        return observation_for(self.world, self.begin_tick(), self.tick_id)
+
     def begin_tick(self) -> dict:
+        if self._current is not None:
+            return self._current
         world = self.world
         triggered_events = apply_events(world)
         for event in triggered_events:
@@ -915,9 +918,17 @@ class SimulationStepper:
     ) -> tuple[list[dict], list[dict]]:
         """Validate and enqueue actions. Returns (enqueued_entries, invalid_records)."""
         world = self.world
-        malformed = malformed or []
+        # Snapshot inputs before validation. Neither clients nor later ticks may
+        # mutate queued actions or historical records through shared dictionaries.
+        raw_actions = [deepcopy(a) for a in raw_actions]
+        malformed = deepcopy(malformed or [])
+        observed_id = observation.get("observation_id") if observation else None
+        observed_at = observation.get("time_sec") if observation else None
+        stale = observation is not None and (
+            observed_at != world.time_sec or observed_id != f"obs-{self.tick_id}"
+        )
         if observation is not None:
-            self._observation = observation
+            self._observation = deepcopy(observation)
         if agent_exception is not None:
             self._agent_exception = agent_exception
         self.instructions += len(raw_actions)
@@ -931,18 +942,50 @@ class SimulationStepper:
                 if action.get("type") == "clear_for_takeoff":
                     self.emergency_priority_violation_count += 1
                 elif action.get("type") == "clear_to_land":
-                    if action.get("aircraft") in emergency_callsigns:
+                    if isinstance(action.get("aircraft"), str) and action["aircraft"] in emergency_callsigns:
                         self.emergency_priority_compliant_count += 1
                     else:
                         self.emergency_priority_violation_count += 1
-        valid, invalid = validate_actions(world, raw_actions)
+        if stale:
+            valid: list[dict] = []
+            invalid = [{"action": a, "reason": "stale_observation"} for a in raw_actions]
+        else:
+            # Separate live submissions must respect a runway already reserved
+            # by an accepted clearance in this same tick.
+            reserved = any(
+                c["issued_at_sec"] == world.time_sec and c["action"]["type"] in {"clear_to_land", "clear_for_takeoff"}
+                for c in self.pending_commands
+            )
+            valid, invalid = validate_actions(world, raw_actions, runway_reserved=reserved)
+        command_ids = {id(a): f"cmd-{self._next_command_id + i}" for i, a in enumerate(raw_actions)}
+        self._next_command_id += len(raw_actions)
+        for rejection in invalid:
+            rejection["command_id"] = command_ids[id(rejection["action"])]
         invalid = malformed + invalid
         self.malformed_agent_outputs_count += len(malformed)
         self.invalid_count += len(invalid)
         enqueued = _enqueue_actions(world, self.pending_commands, valid, self.rng)
+        for command in enqueued:
+            command.update(
+                command_id=command_ids[id(command["action"])],
+                observation_id=observed_id,
+                observed_at_sec=observed_at,
+            )
+        self._submissions.append({
+            "before_events": self._current is None,
+            "submitted_at_sec": world.time_sec,
+            "observation_id": observed_id,
+            "observed_at_sec": observed_at,
+            "actions": raw_actions,
+            "malformed": malformed,
+            "agent_exception": agent_exception,
+            "enqueued": enqueued,
+            "rejected": invalid,
+        })
+        self.evaluator.submit(raw_actions, invalid, malformed, invoked=observation is not None)
         self._submitted_actions.extend(raw_actions)
         self._submitted_invalid.extend(invalid)
-        return enqueued, invalid
+        return deepcopy(enqueued), deepcopy(invalid)
 
     def submit_command(self, command: dict) -> tuple[dict | None, dict | None]:
         """Validate and enqueue one live command. Returns (enqueued_entry, invalid_record)."""
@@ -951,7 +994,7 @@ class SimulationStepper:
             return None, invalid[0]
         return (enqueued[0] if enqueued else None), None
 
-    def finish_tick(self) -> dict:
+    def finish_tick(self, *, periodic: bool = False) -> dict:
         world = self.world
         cur = self._current
         if cur is None:
@@ -966,7 +1009,19 @@ class SimulationStepper:
         self._agent_exception = None
         self._current = None
 
-        due_actions = _drain_due_actions(world, self.pending_commands)
+        executed = []
+        cancelled = []
+        for command in _drain_due_actions(world, self.pending_commands):
+            action = command["action"]
+            ac = world.aircraft.get(action.get("aircraft"))
+            if (command["issued_at_sec"] < world.time_sec and ac is not None
+                    and (ac.status in self.TERMINAL_STATUSES or ac.handed_off)):
+                cancelled.append({**command, "cancelled_at_sec": world.time_sec,
+                                  "reason": "aircraft_handed_off" if ac.handed_off else "terminal_aircraft"})
+            else:
+                executed.append({**command, "executed_at_sec": world.time_sec})
+        self.evaluator.cancel(len(cancelled))
+        due_actions = [c["action"] for c in executed]
         if due_actions:
             effects = apply_actions(world, due_actions)
             if self.latest_wind_change_sec is not None and not _runway_is_wind_compliant(world):
@@ -991,8 +1046,15 @@ class SimulationStepper:
             invalid=invalid,
             cumulative_score_components=self.cumulative_score_components,
         )
+        if periodic:
+            explanation.call_reason.type = "periodic" if observation is not None else "none"
+        self.evaluator.sample(world, due_actions)
         record = {
+            "tick_id": self.tick_id,
             "time": world.time_sec,
+            "submissions": self._submissions,
+            "executed_commands": executed,
+            "cancelled_commands": cancelled,
             "triggered_events": cur["triggered_events"],
             "decision_points": cur["decision_points"],
             "observation": observation,
@@ -1004,6 +1066,7 @@ class SimulationStepper:
             "state": world.snapshot(),
             "tick_explanation_obj": explanation,
         }
+        self._submissions = []
         self.tick_records.append(record)
 
         prior_positions = {k: (a.x_nm, a.y_nm) for k, a in world.aircraft.items()}
@@ -1019,6 +1082,7 @@ class SimulationStepper:
             world.airport.runway_phase = None
             world.airport.runway_occupied_until_sec = None
         _update_emergency_state(world)
+        self.evaluator.advance(world, advance_events)
         self.tick_id += 1
         return record
 
@@ -1027,8 +1091,21 @@ class SimulationStepper:
             a.status in self.TERMINAL_STATUSES for a in self.world.aircraft.values()
         )
 
-    def finalize(self) -> None:
+    def terminal_record(self) -> dict:
+        return {
+            "reason": self.termination_reason,
+            "ticks": self.tick_id,
+            "state": self.world.snapshot(),
+            "conflicts": detect_conflicts(self.world),
+            "pending_commands": deepcopy(self.pending_commands),
+            "unstepped_submissions": deepcopy(self._submissions),
+        }
+
+    def finalize(self, reason: str | None = None) -> None:
+        self.termination_reason = reason or ("completed" if self.is_complete() else "stopped")
         _finalize_tick_outcomes(self.world, self.tick_records)
+        if self.tick_records:
+            self.tick_records[-1]["terminal"] = self.terminal_record()
 
     @staticmethod
     def record_to_event(record: dict) -> dict:
@@ -1053,7 +1130,7 @@ class SimulationStepper:
                 emergency_handled_by_type[key] = emergency_handled_by_type.get(key, 0) + 1
             else:
                 emergency_unhandled_by_type[key] = emergency_unhandled_by_type.get(key, 0) + 1
-        return _build_score_result(
+        result = _build_score_result(
             self.world,
             self.lifecycle,
             loss_sep_count=self.loss_sep_count,
@@ -1077,52 +1154,32 @@ class SimulationStepper:
             emergency_unhandled_by_type=emergency_unhandled_by_type,
         )
 
+        result["evaluation"] = self.evaluator.result(self.world, self.termination_reason, len(self.pending_commands))
+        if self.termination_reason != "running":
+            result["terminal"] = self.terminal_record()
+        return result
 
-def run(world: WorldState, agent, max_ticks: int, trace_path: Path, manifest: dict | None = None) -> dict:
+
+def run(
+    world: WorldState, agent, max_ticks: int, trace_path: Path, manifest: dict | None = None,
+    *, interval_ticks: int | None = None,
+) -> dict:
+    """Run at decision points by default, or periodically starting at tick zero."""
     stepper = SimulationStepper(world)
-    for _ in range(max_ticks):
-        ctx = stepper.begin_tick()
-        dps = ctx["decision_points"]
-        if dps:
-            obs = {
-                "time_sec": world.time_sec,
-                "decision_points": dps,
-                "snapshot": world.snapshot(),
-                "trigger_context": ctx["trigger_context"],
-            }
-            try:
-                agent_output = agent.act(obs)
-            except Exception as exc:  # noqa: BLE001
-                stepper.submit_actions(
-                    [],
-                    malformed=[{
-                        "action": None,
-                        "reason": "agent_exception",
-                        "exception_type": type(exc).__name__,
-                        "exception_message": str(exc),
-                    }],
-                    observation=obs,
-                    agent_exception={"type": type(exc).__name__, "message": str(exc)},
-                )
-            else:
-                raw_actions, malformed = extract_actions(agent_output)
-                stepper.submit_actions(raw_actions, malformed=malformed, observation=obs)
-        stepper.finish_tick()
-        if stepper.is_complete():
-            break
-
-    stepper.finalize()
+    run_episode(stepper, agent, max_ticks, interval_ticks)
+    if manifest is not None:
+        manifest = {**manifest, "max_ticks": max_ticks, "interval_ticks": interval_ticks}
     stepper.write_trace(trace_path)
     return stepper.build_score(manifest)
 
 
 def scenario_hash(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    return hashlib.sha256(resolve_scenario_path(path).read_bytes()).hexdigest()
 
 
 def load_world(path: Path) -> WorldState:
     path = resolve_scenario_path(path)
-    data = json.loads(path.read_text())
+    data = json.loads(path.read_text(encoding="utf-8"))
     validate_scenario_document(data, path)
     ac = {a["callsign"]: Aircraft(**a) for a in data["aircraft"]}
     for aircraft in ac.values():
@@ -1136,12 +1193,15 @@ def load_world(path: Path) -> WorldState:
         layout = dict(airport_data.get("layout") or {})
         layout["waypoints"] = data["waypoints"]
         airport_data["layout"] = layout
+    rules = RulesConfig(**data.get("rules", {}))
+    if rules.command_delay_seed is None:
+        rules.command_delay_seed = data.get("seed")
     return WorldState(
         time_sec=0,
         tick_sec=data.get("tick_sec", 5),
         airport=AirportState(**airport_data),
         weather=Weather(**data.get("weather", {})),
-        rules=RulesConfig(**data.get("rules", {})),
+        rules=rules,
         scoring=ScoringConfig(**scoring_data),
         aircraft=ac,
         events=data.get("events", []),

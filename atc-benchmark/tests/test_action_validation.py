@@ -47,6 +47,43 @@ def test_non_numeric_assignment_fields_are_rejected():
         assert invalid and invalid[0]["reason"] == reason
 
 
+def test_malformed_fields_are_rejected_without_crashing():
+    world = load_world(resolve_scenario_path("scenarios/holding_stack_001.json"))
+    cases = [
+        ({"type": []}, "invalid_action_type"),
+        ({"type": "hold_at_waypoint", "waypoint": "HOLD1", "turn_direction": {}}, "invalid_turn_direction"),
+        ({"type": "assign_altitude", "altitude_ft": float("nan")}, "invalid_altitude"),
+        ({"type": "assign_altitude", "altitude_ft": float("inf")}, "invalid_altitude"),
+        ({"type": "assign_altitude", "altitude_ft": 10**400}, "invalid_altitude"),
+    ]
+    for fields, reason in cases:
+        action = {"aircraft": "ARR1", **fields}
+        valid, invalid = validate_actions(world, [action])
+        assert valid == []
+        assert invalid == [{"action": action, "reason": reason}]
+
+
+def test_waypoint_holds_cannot_reactivate_terminal_or_grounded_traffic():
+    world = load_world(resolve_scenario_path("scenarios/holding_stack_001.json"))
+    hold = {
+        "type": "hold_at_waypoint", "aircraft": "ARR1", "waypoint": "HOLD1",
+        "turn_direction": "right", "leg_length_nm": 2.0, "hold_altitude_ft": 5000,
+    }
+    for status in ("landed", "terminal_failure", "exited_airspace", "waiting_departure", "rolling"):
+        world.aircraft["ARR1"].status = status
+        valid, invalid = validate_actions(world, [hold])
+        assert valid == []
+        assert invalid[0]["reason"] == "not_airborne"
+
+
+def test_stale_departure_queue_entry_cannot_clear_failed_aircraft():
+    world = load_world(resolve_scenario_path("scenarios/crossing_conflict_001.json"))
+    world.aircraft["DEP1"].status = "terminal_failure"
+    valid, invalid = validate_actions(world, [{"aircraft": "DEP1", "type": "clear_for_takeoff"}])
+    assert valid == []
+    assert invalid[0]["reason"] == "not_waiting_departure"
+
+
 def test_takeoff_rejected_if_arrival_too_close():
     world = load_world(resolve_scenario_path("scenarios/departure_between_arrivals_001.json"))
     world.aircraft["ARR1"].x_nm = 4.0
