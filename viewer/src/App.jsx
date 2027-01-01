@@ -168,53 +168,49 @@ function ComponentTable({ explanation, componentTotals = {} }) {
   );
 }
 
-function Header({ state }) {
-  return (
-    <header className="app-header">
-      <div className="app-title">
-        <p className="eyebrow">ATC Benchmark</p>
-        <h1>Live + Replay Viewer</h1>
-      </div>
-      <ModeControls state={state} />
-      <div className="status-pill load-status" role="status">{state.loadStatus}</div>
-    </header>
-  );
+function Icon({ name }) {
+  const paths = {
+    replay: 'M3 10a9 9 0 1 1 1 7 M3 4v6h6 M11 9l5 3-5 3z',
+    live: 'M9 8a5 5 0 0 0 0 8 M15 8a5 5 0 0 1 0 8 M6 5a9 9 0 0 0 0 14 M18 5a9 9 0 0 1 0 14 M12 12h.1',
+    upload: 'M12 16V3 M6 9l6-6 6 6 M4 15v6h16v-6',
+    plane: 'M12 2l2 8 8 5v1l-9-2v5l3 2H8l3-2v-5l-9 2v-1l8-5z',
+    previous: 'M5 5v14M19 5L8 12l11 7z',
+    next: 'M19 5v14M5 5l11 7-11 7z',
+    play: 'M6 4l13 8-13 8z', pause: 'M6 5h4v14H6zM14 5h4v14h-4z'
+  };
+  return <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill={['plane','play','pause','previous','next'].includes(name) ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round"><path d={paths[name]} /></svg>;
 }
 
-function ModeControls({ state }) {
-  const isLive = state.currentMode === 'live';
+function Header({ state }) {
+  const live = state.currentMode === 'live';
   return (
-    <section className="panel controls mode-controls" aria-label="Viewer mode">
-      <label className="mode-switch">
-        <span className="mode-label">Replay</span>
-        <input
-          aria-label="Live mode"
-          role="switch"
-          type="checkbox"
-          checked={isLive}
-          onChange={(event) => state.handleModeChange(event.target.checked ? 'live' : 'replay')}
-        />
-        <span className="mode-track" aria-hidden="true">
-          <span className="mode-thumb"></span>
-        </span>
-        <span className="mode-label">Live</span>
-      </label>
-      <span className="muted">
-        {isLive ? 'Live mode streams ticks from the backend.' : 'Replay mode loads files from disk.'}
-      </span>
-    </section>
+    <header className="app-header">
+      <h1 className="wordmark">
+        <svg width="38" height="36" viewBox="0 0 40 36" aria-hidden="true">
+          <path fill="currentColor" d="M0 4h9l11 18L31 4h9L20 36z"/>
+          <path fill="currentColor" d="M14 4h12l-6 10z"/>
+        </svg>
+        VECTOR <small>ATC</small>
+      </h1>
+      <div className="channel">
+        <button type="button" aria-pressed={!live} onClick={() => live && state.handleModeChange('replay')}><Icon name="replay"/> Replay</button>
+        <button type="button" role="switch" aria-label="Live mode" aria-checked={live}
+          onClick={() => state.handleModeChange(live ? 'replay' : 'live')}><Icon name="live"/> Live</button>
+      </div>
+      <div className="signal" role="status" title={state.loadStatus}>{state.loadStatus}</div>
+    </header>
   );
 }
 
 function FileControls({ state }) {
   return (
     <section className="panel controls file-controls" aria-label="Load replay files">
-      <label className="file-picker">
-        Trace JSONL
+      <label className="file-picker primary">
+        <Icon name="upload"/> Load trace
         <input aria-label="Trace JSONL" type="file" accept=".jsonl,.txt,application/json" onChange={(event) => state.loadTraceFile(event.target.files?.[0])} />
       </label>
       <label className="file-picker">
-        Score JSON
+        + Score JSON
         <input aria-label="Score JSON" type="file" accept=".json,application/json" onChange={(event) => state.loadScoreFile(event.target.files?.[0])} />
       </label>
       <button type="button" disabled={!state.hasSavedRun} title="Reload the most recent finished live game" onClick={state.loadLastRun}>
@@ -326,7 +322,12 @@ function LiveSessionControls({ state }) {
     setShowMore(false);
   };
   return (
-    <section className="live-session-card live-session-header" aria-label="Live session controls">
+    <section className={`live-session-card live-session-header ${connected ? '' : 'standby'}`} aria-label="Live session controls">
+      {!connected && <>
+        <Icon name="live"/>
+        <h2>Live control</h2>
+        <p>Connect to the simulation server to control traffic.</p>
+      </>}
       <span className="status-pill live-run-state">{state.liveRunState}</span>
       <div className="live-button-row">
         {!connected ? (
@@ -644,11 +645,11 @@ function ReplayControls({ state }) {
     : '0 / 0';
   return (
     <div className="timeline-row replay-controls overlay-panel" aria-label="Replay controls">
-      <button className="icon-button playback-control" type="button" disabled={!hasTrace} aria-label="Previous tick" title="Previous tick" onClick={() => state.stepTick(-1)}>&#9664;</button>
-      <button className="playback-control" type="button" disabled={!hasTrace} aria-label={state.isPlaying || state.liveFollowTail ? 'Pause replay' : 'Play replay'} title="Play replay" onClick={state.togglePlayback}>
-        {state.isPlaying || (state.currentMode === 'live' && state.liveFollowTail) ? 'Pause' : 'Play'}
+      <button type="button" disabled={!hasTrace} aria-label="Previous tick" onClick={() => state.stepTick(-1)}><Icon name="previous"/></button>
+      <button className="transport" type="button" disabled={!hasTrace} aria-label={state.isPlaying ? 'Pause replay' : 'Play replay'} onClick={state.togglePlayback}>
+        <Icon name={state.isPlaying ? 'pause' : 'play'}/>
       </button>
-      <button className="icon-button playback-control" type="button" disabled={!hasTrace} aria-label="Next tick" title="Next tick" onClick={() => state.stepTick(1)}>&#9654;</button>
+      <button type="button" disabled={!hasTrace} aria-label="Next tick" onClick={() => state.stepTick(1)}><Icon name="next"/></button>
       <span className="tick-readout">{tickLabel}</span>
       <label className="playback-control" htmlFor={sliderId}>Time</label>
       <input
@@ -662,7 +663,6 @@ function ReplayControls({ state }) {
         disabled={!hasTrace}
         onChange={(event) => state.setCurrentTickIndex?.(Number(event.target.value))}
       />
-      <RadarScopeControls state={state} hasTrace={hasTrace} />
       <label className="playback-control" htmlFor={speedId}>Speed</label>
       <select id={speedId} className="playback-control" aria-label="Replay speed" title="Replay speed" value={state.playSpeed} onChange={(event) => state.setPlaySpeed(Number(event.target.value))}>
         <option value="1000">1x</option>
@@ -848,73 +848,45 @@ function BottomHud({ state }) {
   );
 }
 
-function ReplayInfoPanel({ state }) {
-  return (
-    <section className="replay-info-panel" aria-label="Replay setup and summary">
-      <SectionHeading eyebrow="Replay" title="Scenario" />
-      <FileControls state={state} />
-      <ScenarioSummary state={state} />
-      <ScorePanel score={state.score} />
-    </section>
-  );
-}
-
 function ReplaySidebar({ state, event }) {
-  const [activeTab, setActiveTab] = useState('history');
+  const [tab, setTab] = useState('Traffic');
+  const aircraft = Object.values(event?.state?.aircraft || {});
+  const arrivals = aircraft.filter(ac => ac.role === 'arrival').length;
+  const departures = aircraft.filter(ac => ac.role === 'departure').length;
+  const selected = state.selectedCallsign;
   return (
     <aside className="replay-sidebar" aria-label="Replay detail sidebar">
-      <ReplayInfoPanel state={state} />
-      <div className="replay-detail-section">
-        <div className="replay-sidebar-tabs" role="tablist" aria-label="Replay sidebar">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'history'}
-            aria-controls="replayHistoryPanel"
-            id="replayHistoryTab"
-            onClick={() => setActiveTab('history')}
-          >
-            History
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'tick'}
-            aria-controls="replayTickPanel"
-            id="replayTickTab"
-            onClick={() => setActiveTab('tick')}
-          >
-            Tick
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'aircraft'}
-            aria-controls="replayAircraftPanel"
-            id="replayAircraftTab"
-            onClick={() => setActiveTab('aircraft')}
-          >
-            Aircraft
-          </button>
-        </div>
-        <div className="replay-sidebar-body">
-          {activeTab === 'history' && (
-            <div id="replayHistoryPanel" role="tabpanel" aria-labelledby="replayHistoryTab">
-              <TimelinePanel state={state} embedded />
-            </div>
-          )}
-          {activeTab === 'tick' && (
-            <div id="replayTickPanel" role="tabpanel" aria-labelledby="replayTickTab">
-              <TickPanel event={event} embedded />
-            </div>
-          )}
-          {activeTab === 'aircraft' && (
-            <div id="replayAircraftPanel" role="tabpanel" aria-labelledby="replayAircraftTab">
-              <AircraftPanel event={event} selectedCallsign={state.selectedCallsign} />
-            </div>
-          )}
+      <div className="sector">
+        <p className="eyebrow">{event?.sample ? 'Demo sector' : 'Scenario'}</p>
+        <h2>{event?.sample ? 'Terminal approach' : prettifyScenarioName(state.score?.run_manifest?.scenario_file || 'Flight replay')}</h2>
+        <div className="counts">
+          <Stat label="Aircraft" value={aircraft.length}/>
+          <Stat label="Arrivals" value={arrivals}/>
+          <Stat label="Departures" value={departures}/>
         </div>
       </div>
+      <nav className="views" aria-label="Replay sidebar">
+        {['Traffic','History','Tick','Report'].map(name => <button key={name} aria-pressed={tab === name} onClick={() => setTab(name)}>{name}</button>)}
+      </nav>
+      <div className="manifest">
+        {tab === 'Traffic' && <>
+          {selected && <AircraftPanel event={event} selectedCallsign={selected}/>}
+          <div className="track headings"><span>Callsign</span><span>Alt / ft</span><span>Spd / kt</span></div>
+          {aircraft.map(ac => (
+            <button key={ac.callsign} className={'track ' + ac.role} aria-pressed={selected === ac.callsign}
+              onClick={() => state.setSelectedCallsign(selected === ac.callsign ? null : ac.callsign)}
+              onMouseEnter={() => state.setHoveredCallsign(ac.callsign)} onMouseLeave={() => state.setHoveredCallsign(null)}>
+              <strong><Icon name="plane"/>{ac.callsign}</strong>
+              <span>{Math.round(ac.altitude_ft).toLocaleString('en-US')}</span><span>{Math.round(ac.speed_kt)}</span>
+            </button>
+          ))}
+        </>}
+        {tab === 'History' && <TimelinePanel state={state} embedded/>}
+        {tab === 'Tick' && <TickPanel event={event} embedded/>}
+        {tab === 'Report' && <><ScenarioSummary state={state}/><ScorePanel score={state.score}/></>}
+      </div>
+      <FileControls state={state}/>
+      {!event?.sample && <button onClick={state.loadSample}>Open sample replay</button>}
     </aside>
   );
 }
@@ -1037,7 +1009,7 @@ function LiveLayout({ state, event }) {
       <LiveSessionControls state={state} />
       <ScoreHud state={state} event={event} />
       <LiveDashboard state={state} event={event} />
-      <LiveRadarControls state={state} />
+      {state.liveConnectionState && <LiveRadarControls state={state} />}
       <PauseOverlay state={state} />
       <LevelSelect state={state} />
       <DebriefOverlay state={state} />
@@ -1049,6 +1021,7 @@ function ReplayLayout({ state, event }) {
   return (
     <section className="replay-overlay-layer workspace-overlay" aria-label="Replay mode workspace">
       <ReplaySidebar state={state} event={event} />
+      <div className="scope-tools"><RadarScopeControls state={state} hasTrace={!!event}/></div>
       <BottomHud state={state} />
     </section>
   );

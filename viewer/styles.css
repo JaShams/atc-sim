@@ -494,22 +494,6 @@ input[type="range"]:disabled::-webkit-slider-thumb {
   white-space: nowrap;
 }
 
-.app-header h1::before {
-  content: "OTTH";
-  flex: 0 0 auto;
-  border: 1px solid var(--accent-dim);
-  border-radius: var(--radius-xs);
-  background: var(--accent-soft);
-  padding: 2px 7px;
-  color: var(--accent);
-  font-family: var(--mono);
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.24em;
-  text-indent: 0.24em;
-  text-shadow: 0 0 12px var(--accent-glow);
-}
-
 .status-pill {
   position: static;
   display: inline-flex;
