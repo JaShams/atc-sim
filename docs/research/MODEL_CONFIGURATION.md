@@ -1,0 +1,13 @@
+# Local inference configuration
+
+WSL Ubuntu 24.04, Python 3.12.3, i7-13620H, GeForce RTX 4070 Laptop GPU (8188 MiB), Ollama 0.40.4 on 127.0.0.1:11434. ollama ps showed llama.cpp, 21% CPU and 79% GPU placement, context 24576. Other installed tags were gemma4:e2b, gpt-oss:20b and nomic-embed-text:latest. Chose qwen3.5:9b as an installed instruction model with substantial GPU residency. No downloads or paid inference. No key is read by the runner.
+
+[Exact digest and decoding](../../atc-benchmark/experiments/001_individual_competence/model.json) pin the 9.7B Q4_K_M GGUF. Advertised context 262144, request context 24576, output cap 160, temperature 0, seed 42, JSON mode, thinking disabled. Sampling otherwise uses backend defaults. One non-streaming generate request per observation. No model session context passed. History is a chronological array of complete prior views and proposed action dictionaries only. No summarization. Request truncation disabled, abort at context saturation. Do not presume identical generations across machines.
+
+The three-call calibration took 27.314 s including a 20.228 s first request. Ollama reported 6431 input and 115 output tokens. Both duplicate-aircraft commands were rejected as expected. It is a shortened integration check, excluded from every performance comparison. Its manifest inherits the original 300-tick budget, the runner explicitly stops it after three ticks.
+
+## Accounting and resumption
+
+Run from atc-benchmark. Each stage takes a WSL exclusive lock on outputs/individual-v1. Each numbered request reserves 90 seconds on disk before transmission. The journal retains raw responses, input hashes, simulated timestamps, finish reasons, counts and measured seconds. Abrupt interruption can leave a full reservation and unknown token count. Time is client elapsed around the request including service overhead. Token counts are Ollama prompt_eval_count and eval_count, not measured FLOPs. Service errors do not advance the simulator. One retry after two seconds for transport errors and HTTP 502/503/504. Stop on other HTTP errors, exhausted retries, eight consecutive malformed responses or insufficient budget. Inspect failures before restarting.
+
+Repeat the same command to replay cached responses through the original runtime to the interruption and continue. Completed episodes are reevaluated without generation. Keep the entire output directory together. Changed settings require a new study and budget review. Each cell has briefing.txt, manifest.json with SHA-256 and version, trace.jsonl and metrics.json. Only interval text varies by cadence. The original deterministic policies never consume the briefing. Run python experiments/audit.py to reconstruct model prompts and compare every row offline.
