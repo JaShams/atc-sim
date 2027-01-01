@@ -48,6 +48,8 @@ Large files stay in ignored `atc-benchmark/outputs/individual-v1/`. Representati
 
 [Experiment A · Workload characterization](docs/research/workload-characterization/README.md) profiles the 16 benchmark scenarios and compares their structure with periodic evaluation v1 results.
 
+[Experiment B · Matched conflict topologies](docs/research/conflict-topology/README.md) varies conflict structure at fixed volume, timing and pair exposure.
+
 ## Experiment 001
 
 **Hypothesis.** One controller can land both arrivals safely within 1,500 simulated seconds. A completion objective should distinguish that trajectory from passive or incomplete runs even when legacy points are high.
