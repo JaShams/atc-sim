@@ -1,0 +1,120 @@
+{
+  "tick_sec": 5,
+  "airport": {
+    "runway_id": "09",
+    "active_runway": "09"
+  },
+  "rules": {
+    "handoff_min_distance_nm": 23,
+    "airspace_exit_distance_nm": 45,
+    "lookahead_seconds": 120
+  },
+  "aircraft": [
+    {
+      "callsign": "D01",
+      "role": "departure",
+      "status": "airborne_departure",
+      "x_nm": 3.5,
+      "y_nm": 0.0,
+      "heading_deg": 90,
+      "speed_kt": 180,
+      "altitude_ft": 3050,
+      "vertical_rate_fpm": 1200,
+      "target_altitude_ft": 8050
+    },
+    {
+      "callsign": "D02",
+      "role": "departure",
+      "status": "airborne_departure",
+      "x_nm": 8.5,
+      "y_nm": 0.0,
+      "heading_deg": 90,
+      "speed_kt": 180,
+      "altitude_ft": 3050,
+      "vertical_rate_fpm": 1200,
+      "target_altitude_ft": 8050
+    },
+    {
+      "callsign": "D03",
+      "role": "departure",
+      "status": "airborne_departure",
+      "x_nm": 6.0,
+      "y_nm": 2.5,
+      "heading_deg": 90,
+      "speed_kt": 180,
+      "altitude_ft": 3050,
+      "vertical_rate_fpm": 1200,
+      "target_altitude_ft": 8050
+    },
+    {
+      "callsign": "D04",
+      "role": "departure",
+      "status": "airborne_departure",
+      "x_nm": 1.0,
+      "y_nm": 0.0,
+      "heading_deg": 90,
+      "speed_kt": 180,
+      "altitude_ft": 10000
+    },
+    {
+      "callsign": "D05",
+      "role": "departure",
+      "status": "airborne_departure",
+      "x_nm": 11.0,
+      "y_nm": 0.0,
+      "heading_deg": 90,
+      "speed_kt": 180,
+      "altitude_ft": 10000
+    },
+    {
+      "callsign": "D06",
+      "role": "departure",
+      "status": "airborne_departure",
+      "x_nm": 6.0,
+      "y_nm": 5.0,
+      "heading_deg": 90,
+      "speed_kt": 180,
+      "altitude_ft": 10000
+    },
+    {
+      "callsign": "D07",
+      "role": "departure",
+      "status": "airborne_departure",
+      "x_nm": 3.5,
+      "y_nm": 2.5,
+      "heading_deg": 90,
+      "speed_kt": 180,
+      "altitude_ft": 10000
+    },
+    {
+      "callsign": "D08",
+      "role": "departure",
+      "status": "airborne_departure",
+      "x_nm": 6.0,
+      "y_nm": 0.0,
+      "heading_deg": 90,
+      "speed_kt": 180,
+      "altitude_ft": 6000
+    },
+    {
+      "callsign": "D09",
+      "role": "departure",
+      "status": "airborne_departure",
+      "x_nm": 1.0,
+      "y_nm": -5.0,
+      "heading_deg": 90,
+      "speed_kt": 180,
+      "altitude_ft": 6000
+    },
+    {
+      "callsign": "D10",
+      "role": "departure",
+      "status": "airborne_departure",
+      "x_nm": 11.0,
+      "y_nm": -5.0,
+      "heading_deg": 90,
+      "speed_kt": 180,
+      "altitude_ft": 6000
+    }
+  ]
+}
