@@ -34,6 +34,8 @@ def diagnostics(rows, metrics):
     repeats = opportunities = empty = malformed = 0
     first_loss = bound = first_prediction = response = first_rejection = None
     observed_predictions = 0
+    opposite_headings = no_intervention = 0
+    clearances = {}
     for row in rows:
         t = row["time"]
         for cs, a in row["end_state"]["aircraft"].items():
@@ -54,6 +56,7 @@ def diagnostics(rows, metrics):
             if first_prediction is None:
                 first_prediction = t
         for sub in row["submissions"]:
+            no_intervention += not any(a.get("type") != "no_op" for a in sub["actions"])
             malformed += bool(sub["malformed"])
             if sub["rejected"] and first_rejection is None:
                 first_rejection = t
@@ -78,6 +81,8 @@ def diagnostics(rows, metrics):
             cs = a["aircraft"]
             if kind == "go_around":
                 around[cs] = t
+            if kind == "clear_to_land":
+                clearances.setdefault(cs, t)
             field = {"assign_heading": "heading", "assign_speed": "speed_kt", "assign_altitude": "altitude_ft"}.get(
                 kind
             )
@@ -86,12 +91,17 @@ def diagnostics(rows, metrics):
                 change = a[field] - targets.get(key, a[field])
                 if field == "heading":
                     change = (change + 180) % 360 - 180
+                    opposite_headings += change == -180
                 if change:
                     reversals[field] += int(change * trends.get(key, 0) < 0)
                     trends[key] = change
                 targets[key] = a[field]
     return dict(
         landed_at=landed,
+        first_clearance=clearances,
+        last_go_around=around,
+        opposite_heading_changes=opposite_headings,
+        no_intervention_fraction=no_intervention / metrics["agent_invocations"],
         unrecovered_go_arounds=sorted(around.keys() - landed.keys()),
         executed=dict(kinds),
         rejections=dict(invalid),
