@@ -30,7 +30,7 @@ def invocation_interval(name: str, ticks: int | None) -> int | None:
     return ticks
 
 
-def build_agent(name: str, *, human_timeout_sec: float = 30.0, human_max_retries: int = 3):
+def build_agent(name: str, *, seed: int = 0, human_timeout_sec: float = 30.0, human_max_retries: int = 3):
     if name in {"heuristic", "heuristic-v1"}:
         return HeuristicAgent()
     if name == "reference":
@@ -38,7 +38,7 @@ def build_agent(name: str, *, human_timeout_sec: float = 30.0, human_max_retries
     if name == "noop":
         return NoOpAgent()
     if name == "random":
-        return RandomValidActionAgent(seed=0)
+        return RandomValidActionAgent(seed=seed)
     if name == "llm":
         return LLMAgent.from_env()
     if name == "human":
