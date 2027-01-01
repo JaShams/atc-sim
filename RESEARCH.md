@@ -23,7 +23,7 @@ Fourteen unique model episodes plus three calibration calls used **911 requests,
 
 ### Reproduce or resume locally
 
-Branch `research/individual-competence` starts at d7ae501. Protocol and briefing freeze 0a931f8, runner afa98ff, tests and analysis 3e50130, replay b50f2e9, chart 262f07b, amendment fdc6df8, diagnostics 3585edb and b0d18b9. Use `git log --oneline d7ae501..HEAD` for the full research history. Repository check passed scenario validation, 226 tests, Ruff and mypy. Legacy smoke limitations remain below.
+Branch `research/individual-competence` starts at d7ae501. Protocol and briefing freeze 0a931f8, runner afa98ff, tests and analysis 3e50130, replay b50f2e9, chart 262f07b, amendment fdc6df8, diagnostics 3585edb and b0d18b9. These are the original local run revisions. The PR reapplies the campaign to main after the squash merge of #59. Use git log --oneline c49460a..HEAD on the PR branch for the corresponding commits. Repository check passed scenario validation, 226 tests, Ruff and mypy. Legacy smoke limitations remain below.
 
 In WSL from repository root with the existing environment and pinned Ollama model, run the following. Skip the deterministic loop if the verification directories already exist. The model stages reuse completed cells. With no checkpoints they perform actual local inference.
 
