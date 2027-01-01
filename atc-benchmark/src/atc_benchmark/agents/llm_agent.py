@@ -97,6 +97,13 @@ class LLMAgent:
         return cls(client=HTTPLLMClient(endpoint=endpoint, model=model, api_key=api_key, timeout_sec=timeout))
 
     def _build_prompt(self, observation: dict[str, Any]) -> str:
+        if "available_actions" in observation:
+            return (
+                f"{self._system_prompt}\nObservation: {json.dumps(observation, sort_keys=True)}\n"
+                'Return {"actions": [...]} with aircraft callsign and type from available_actions. '
+                "For heading, altitude or speed assignments include heading, altitude_ft or speed_kt respectively. "
+                "Submit at most one command per aircraft. Return only JSON."
+            )
         snapshot = observation.get("snapshot", {}) if isinstance(observation, dict) else {}
         return (
             f"{self._system_prompt}\n"

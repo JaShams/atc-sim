@@ -1,0 +1,9 @@
+{
+  "experiment_id": "experiment_001",
+  "scenario": "../scenarios/two_arrivals_one_runway_001.json",
+  "simulation": {"max_duration_seconds": 1500},
+  "environment": {"observation_policy": "standard"},
+  "runtime": {"mode": "periodic", "interval_seconds": 5, "pause_during_inference": true},
+  "participant": {"type": "heuristic", "seed": 42},
+  "evaluation": {"type": "arrival_completion_v1"}
+}
