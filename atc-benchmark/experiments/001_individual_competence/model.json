@@ -1,0 +1,6 @@
+{
+  "model": "qwen3.5:9b",
+  "digest": "6488c96fa5faab64bb65cbd30d4289e20e6130ef535a93ef9a49f42eda893ea7",
+  "think": false, "format": "json", "stream": false,
+  "options": {"temperature": 0, "seed": 42, "num_ctx": 24576, "num_predict": 160}
+}

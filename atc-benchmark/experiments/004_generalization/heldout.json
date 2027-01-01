@@ -1,0 +1,5 @@
+{
+  "speed": ["ARR2", "speed_kt", 180],
+  "altitude": ["ARR1", "altitude_ft", 2400],
+  "spacing": ["ARR2", "x_nm", -17]
+}
