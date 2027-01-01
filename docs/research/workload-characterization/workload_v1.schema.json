@@ -1,0 +1,543 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ATC workload_v1 export",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "schema_version",
+      "scenario",
+      "scenario_hash",
+      "simulator_sha256",
+      "config",
+      "intrinsic",
+      "rollout",
+      "graph",
+      "limitations"
+    ],
+    "properties": {
+      "schema_version": {
+        "const": "workload_v1"
+      },
+      "scenario": {
+        "type": "string"
+      },
+      "scenario_hash": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "simulator_sha256": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "config": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "lookahead_sec",
+          "onset_window_sec",
+          "policy",
+          "tick_sec"
+        ],
+        "properties": {
+          "lookahead_sec": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "onset_window_sec": {
+            "const": 60
+          },
+          "policy": {
+            "const": "no_commands"
+          },
+          "tick_sec": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "intrinsic": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "active",
+          "airborne",
+          "aircraft",
+          "arrivals",
+          "available_runways",
+          "configured_runways",
+          "departures",
+          "initial_emergencies",
+          "landing_demand",
+          "procedure_aircraft",
+          "queue_length",
+          "queued",
+          "requiring_service",
+          "restricted_zones",
+          "takeoff_demand",
+          "demand_per_available_runway",
+          "occupied",
+          "occupied_by",
+          "offered_load",
+          "pilot_delay",
+          "protection_nm",
+          "release_sec",
+          "roll_sec",
+          "scenario_horizon_sec",
+          "scheduled",
+          "wind_dir_deg",
+          "wind_speed_kt"
+        ],
+        "properties": {
+          "active": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "airborne": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "aircraft": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "arrivals": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "available_runways": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "configured_runways": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "departures": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "initial_emergencies": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "landing_demand": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "procedure_aircraft": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "queue_length": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "queued": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "requiring_service": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "restricted_zones": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "takeoff_demand": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "demand_per_available_runway": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "occupied": {
+            "type": "boolean"
+          },
+          "occupied_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "offered_load": {
+            "type": "null"
+          },
+          "pilot_delay": {
+            "type": "boolean"
+          },
+          "protection_nm": {
+            "type": "number"
+          },
+          "release_sec": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "roll_sec": {
+            "type": "number"
+          },
+          "scenario_horizon_sec": {
+            "type": "null"
+          },
+          "scheduled": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "disruptions",
+              "emergencies",
+              "events",
+              "runway_assignments",
+              "by_type",
+              "events_per_min",
+              "first_disruption_sec",
+              "runway_closures",
+              "zone_changes"
+            ],
+            "properties": {
+              "disruptions": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "emergencies": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "events": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "runway_assignments": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "by_type": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "events_per_min": {
+                "type": "null"
+              },
+              "first_disruption_sec": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "runway_closures": {
+                "type": "null"
+              },
+              "zone_changes": {
+                "type": "null"
+              }
+            }
+          },
+          "wind_dir_deg": {
+            "type": "number"
+          },
+          "wind_speed_kt": {
+            "type": "number"
+          }
+        }
+      },
+      "rollout": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "components",
+          "edges",
+          "episodes",
+          "future_pairs",
+          "initial_pairs",
+          "isolated",
+          "largest_component",
+          "nodes",
+          "nontrivial_components",
+          "observed_sec",
+          "open_episodes",
+          "pair_seconds",
+          "peak_onsets_60s",
+          "peak_simultaneous",
+          "future_within_30s",
+          "future_within_60s",
+          "future_within_120s",
+          "future_within_300s",
+          "average_degree",
+          "density",
+          "first_future_sec",
+          "largest_fraction",
+          "maximum_degree",
+          "median_first_sec",
+          "terminal_aircraft",
+          "termination",
+          "truncated",
+          "scheduled_events_applied",
+          "applied_events_per_min"
+        ],
+        "properties": {
+          "components": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "edges": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "episodes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "future_pairs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "initial_pairs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "isolated": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "largest_component": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "nodes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "nontrivial_components": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "observed_sec": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "open_episodes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pair_seconds": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "peak_onsets_60s": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "peak_simultaneous": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "future_within_30s": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "future_within_60s": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "future_within_120s": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "future_within_300s": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "average_degree": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "density": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "first_future_sec": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "largest_fraction": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "maximum_degree": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "median_first_sec": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "terminal_aircraft": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "status",
+                "time_sec"
+              ],
+              "properties": {
+                "status": {
+                  "enum": [
+                    "landed",
+                    "terminal_failure",
+                    "exited_airspace"
+                  ]
+                },
+                "time_sec": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "termination": {
+            "enum": [
+              "all_terminal",
+              "tick_floor",
+              "lookahead"
+            ]
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "scheduled_events_applied": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "applied_events_per_min": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          }
+        }
+      },
+      "graph": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "nodes",
+          "edges"
+        ],
+        "properties": {
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "edges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "pair",
+                "episodes"
+              ],
+              "properties": {
+                "pair": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "uniqueItems": true
+                },
+                "episodes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "start_sec",
+                      "end_sec",
+                      "observed_sec"
+                    ],
+                    "properties": {
+                      "start_sec": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "end_sec": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 0
+                      },
+                      "observed_sec": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    }
+                  },
+                  "minItems": 1
+                }
+              }
+            },
+            "uniqueItems": true
+          }
+        }
+      },
+      "limitations": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "minProperties": 1
+      }
+    }
+  },
+  "minItems": 1
+}

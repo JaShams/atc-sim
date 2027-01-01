@@ -20,6 +20,7 @@ live = [
 ]
 
 [project.scripts]
+atc-characterize = "atc_benchmark.runner.characterize:main"
 atc-experiment = "atc_benchmark.runner.experiment:main"
 atc-run = "atc_benchmark.runner.run_scenario:main"
 atc-batch = "atc_benchmark.runner.batch_evaluate:main"
