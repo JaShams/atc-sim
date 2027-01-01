@@ -1,5 +1,7 @@
 # Experiment 001 architecture
 
+The [individual campaign](atc-benchmark/experiments/campaign.py) reuses this stepper, projection, periodic runtime, manifest and offline evaluator. Its local participant renders the three v1 briefing files, serializes the complete observation and optionally prepends a bounded chronological history to that observation. The original generic LLM adapter remains available for legacy runs. A separate local client preserves raw outputs and transport failures without credential-bearing settings. The [audit](atc-benchmark/experiments/audit.py) rebuilds prompts and compares every transition from saved text without a network call. See [checkpoint semantics](docs/research/MODEL_CONFIGURATION.md).
+
 Five logical responsibilities share the [Python package](atc-benchmark/src/atc_benchmark). The [experiment runner](atc-benchmark/src/atc_benchmark/runner/experiment.py) connects them. See [RESEARCH.md](RESEARCH.md) for the protocol and results.
 
 | Layer | Ownership |
