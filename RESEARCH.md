@@ -52,6 +52,8 @@ Large files stay in ignored `atc-benchmark/outputs/individual-v1/`. Representati
 
 [Experiment C · Controller outcomes](docs/research/topology-outcomes/README.md) compares four policies on the matched graphs and tests sensitivity to roster order and random seed.
 
+[Experiment D · Counterbalanced topology comparisons](docs/research/topology-counterbalance/README.md) separates roster order, callsign assignment and horizontal orientation in matched controller runs.
+
 ## Experiment 001
 
 **Hypothesis.** One controller can land both arrivals safely within 1,500 simulated seconds. A completion objective should distinguish that trajectory from passive or incomplete runs even when legacy points are high.

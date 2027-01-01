@@ -1,0 +1,13 @@
+panel,controller,block,variance,angle,order,labels,interactions
+common,noop,fixed_climb,0,0,0,0,0
+common,random,fixed_climb,33868.5,1395.375,12870.375,0.0,19602.75
+common,heuristic-v1,fixed_climb,17607.75,1342.625,1298.0625,0,14967.0625
+common,reference,fixed_climb,0,0,0,0,0
+common,noop,fixed_level,0,0,0,0,0
+common,random,fixed_level,33868.5,1395.375,12870.375,0.0,19602.75
+common,heuristic-v1,fixed_level,17166.25,1035.5,884.6875,0,15246.0625
+common,reference,fixed_level,0,0,0,0,0
+expanded,heuristic-v1,fixed_climb,17607.75,1342.625,1298.0625,0,14967.0625
+expanded,heuristic-v1,fixed_level,17166.25,1035.5,884.6875,0,15246.0625
+folded,heuristic-v1,fixed_climb,15933.1875,1439.0625,1313.5,0.0,13180.625
+folded,heuristic-v1,fixed_level,15471.1875,1130.1875,1771.5,0.0,12569.5
