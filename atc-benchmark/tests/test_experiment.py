@@ -3,6 +3,7 @@ from pathlib import Path
 
 import pytest
 
+from atc_benchmark.agents.llm_agent import LLMAgent
 from atc_benchmark.agents.noop_agent import NoOpAgent
 from atc_benchmark.environment import standard
 from atc_benchmark.paths import scenarios_dir
@@ -52,10 +53,16 @@ def test_standard_view_is_detached_and_hides_targets():
     assert stepper.world.rules.pilot_readback_delay_sec["min"] != 99
 
 
-@pytest.mark.parametrize("agent,landed,incidents,seconds", [
-    ("noop", 0, 1, 1085), ("random", 0, 3, 295), ("heuristic", 1, 1, 60),
-    ("reference", 2, 0, 0), ("llm", 0, 1, 1085),
-])
+@pytest.mark.parametrize(
+    "agent,landed,incidents,seconds",
+    [
+        ("noop", 0, 1, 1085),
+        ("random", 0, 3, 295),
+        ("heuristic", 1, 1, 60),
+        ("reference", 2, 0, 0),
+        ("llm", 0, 1, 1085),
+    ],
+)
 def test_baselines(tmp_path, monkeypatch, agent, landed, incidents, seconds):
     monkeypatch.setenv("ATC_LLM_MOCK_RESPONSE", '{"actions":[]}')
     monkeypatch.setenv("ATC_LLM_API_KEY", "secret-for-test")
@@ -72,6 +79,9 @@ def test_baselines(tmp_path, monkeypatch, agent, landed, incidents, seconds):
     world = load_world(scenarios_dir() / "two_arrivals_one_runway_001.json")
     assert rows[0]["initial_state"] == world.snapshot()
     assert rows[0]["observation"] == standard(SimulationStepper(world).observe())
+    if agent == "llm":
+        prompt = LLMAgent.from_env()._build_prompt(rows[0]["observation"])
+        assert json.dumps(rows[0]["observation"], sort_keys=True) in prompt
     assert rows[-1]["terminal"]["state"] == rows[-1]["end_state"]
     assert all(row["agent_exception"] is None for row in rows)
     assert all("secret-for-test" not in p.read_text() for p in directory.iterdir())
@@ -128,3 +138,18 @@ def test_config_and_mock_submission(tmp_path, monkeypatch):
     assert metrics["invalid_commands"] == metrics["total_commands"] == metrics["agent_invocations"] == 2
     assert metrics["separation_incidents"] == 0 and not metrics["mission_success"]
     assert records(directory)[0]["submissions"][0]["rejected"][0]["reason"] == "invalid_speed"
+
+
+def test_cadence_with_identical_executed_clearance():
+    class ClearOnce:
+        def act(self, observation):
+            action = {"aircraft": "ARR1", "type": "clear_to_land"}
+            return {"actions": [action] if observation["time_sec"] == 0 else []}
+
+    def fly(interval):
+        stepper = SimulationStepper(load_world(scenarios_dir() / "two_arrivals_one_runway_001.json"))
+        run_episode(stepper, ClearOnce(), 50, interval, observation_policy=standard, record_boundaries=True)
+        assert stepper.world.aircraft["ARR1"].status == "landed"
+        return [(r["executed_commands"], r["end_state"]) for r in stepper.tick_records]
+
+    assert fly(1) == fly(4)

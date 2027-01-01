@@ -89,8 +89,11 @@ def evaluate_arrivals(rows: list[dict], *, rules: dict, tick_sec: int, max_durat
     if not rows or "initial_state" not in rows[0] or "terminal" not in rows[-1]:
         raise ValueError("Experiment trace requires both initial and terminal states")
     initial = rows[0]["initial_state"]
-    expected = {cs for cs, ac in initial["aircraft"].items() if ac["role"] == "arrival"}
-    if len(expected) != 2 or initial["time_sec"] != 0:
+    expected = {
+        cs for cs, ac in initial["aircraft"].items()
+        if ac["role"] == "arrival" and ac["status"] not in TERMINAL_STATUSES
+    }
+    if len(initial["aircraft"]) != 2 or len(expected) != 2 or initial["time_sec"] != 0:
         raise ValueError("Expected two designated arrivals at time zero")
     safety = _Safety()
     thresholds = RulesConfig(**rules)
