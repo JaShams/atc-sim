@@ -4,6 +4,48 @@
 
 Change one independent variable at a time. Before comparing organizations, establish whether a single controller can complete a measurable task safely.
 
+## Individual controller campaign · decision record
+
+**Keep the next experiment at two aircraft.** The local Qwen 3.5 9B controller failed all eight development configurations. Each lost separation for 60 simulated seconds. Both stateless and one-step controllers passed the slower-follower and wider-spacing cases and failed the altered-altitude case. Replaying only their landing clearances reproduced all six held-out flight paths. Safe completion on these cases does not establish reliable conflict resolution.
+
+| Stage | Evidence and decision |
+|---|---|
+|001A|Four deterministic policies reproduced the table below before any changes. Reference passed at 630 s.|
+|001B–C|Stateless pilot, 59 calls, 105 commands, 21 rejected. Both landed by 295 s. First loss at 180 s despite warning at 165 s.|
+|002|Every interval from 5 to 60 s tested in the protocol gave the same violation. Calls ranged from 5 to 59.|
+|003|One and five prior views reduced rejections without improving safety. Ten ended in an unrecovered go-around and simulation timeout.|
+|004|Three frozen single-field variations, all reference-feasible. Four safe outcomes in six exploratory model episodes. The [protocol amendment](docs/research/EXPERIMENT_PROTOCOL.md) removed an extra development-success prerequisite before held-out inference.|
+|005|Deferred. The original feasible two-arrival task remains unsolved by the model. No group experiments.|
+
+Fourteen unique model episodes plus three calibration calls used **911 requests, 6,205,570 input tokens, 27,470 output tokens and 5,787.283 active seconds**. No paid inference. All model traces passed offline reconstruction. These are one-shot results. Next, contrast fresh cases requiring intervention with matched cases where clearance alone suffices.
+
+[Consolidated report](docs/research/FINDINGS.md) · [Cost chart](docs/research/pilot.svg) · [Results JSON](docs/research/aggregate.json) · [Configuration](docs/research/MODEL_CONFIGURATION.md) · [Limitations](docs/research/LIMITATIONS.md)
+
+### Reproduce or resume locally
+
+Branch `research/individual-competence` starts at d7ae501. Protocol and briefing freeze 0a931f8, runner afa98ff, tests and analysis 3e50130, replay b50f2e9, chart 262f07b, amendment fdc6df8, diagnostics 3585edb and b0d18b9. Use `git log --oneline d7ae501..HEAD` for the full research history. Repository check passed scenario validation, 226 tests, Ruff and mypy. Legacy smoke limitations remain below.
+
+In WSL from repository root with the existing environment and pinned Ollama model, run the following. Skip the deterministic loop if the verification directories already exist. The model stages reuse completed cells. With no checkpoints they perform actual local inference.
+
+```bash
+source .venv/bin/activate
+python scripts/check.py
+cd atc-benchmark
+for agent in noop random heuristic reference; do
+  atc-experiment experiments/001.json --agent "$agent" --output-dir outputs/verification
+done
+for stage in verify calibration pilot frequency memory transfer; do
+  python experiments/campaign.py "$stage" || break
+done
+python experiments/audit.py
+python experiments/analyze.py
+python experiments/chart.py
+python experiments/clearance_check.py
+atc-experiment --reevaluate outputs/individual-v1/dev-5-0
+```
+
+Large files stay in ignored `atc-benchmark/outputs/individual-v1/`. Representative replay directories include `reference-dev` (safe deterministic), `speed-5-0` (safe model), `dev-5-0` (unsafe completion) and `dev-5-10` (timeout). Keep manifest, briefing, scenario and trace together with the request journal for offline audit.
+
 ## Experiment 001
 
 **Hypothesis.** One controller can land both arrivals safely within 1,500 simulated seconds. A completion objective should distinguish that trajectory from passive or incomplete runs even when legacy points are high.

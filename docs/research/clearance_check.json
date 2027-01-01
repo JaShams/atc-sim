@@ -1,0 +1,82 @@
+{
+  "altitude-5-0": {
+    "same_positions": true,
+    "success": false,
+    "landed": 2,
+    "seconds": 295,
+    "separation_seconds": 60,
+    "invalid": 0
+  },
+  "altitude-5-1": {
+    "same_positions": true,
+    "success": false,
+    "landed": 2,
+    "seconds": 295,
+    "separation_seconds": 60,
+    "invalid": 0
+  },
+  "dev-5-0": {
+    "same_positions": true,
+    "success": false,
+    "landed": 2,
+    "seconds": 295,
+    "separation_seconds": 60,
+    "invalid": 0
+  },
+  "dev-5-1": {
+    "same_positions": true,
+    "success": false,
+    "landed": 2,
+    "seconds": 295,
+    "separation_seconds": 60,
+    "invalid": 0
+  },
+  "dev-5-10": {
+    "same_positions": false,
+    "success": false,
+    "landed": 2,
+    "seconds": 295,
+    "separation_seconds": 60,
+    "invalid": 0
+  },
+  "dev-5-5": {
+    "same_positions": true,
+    "success": false,
+    "landed": 2,
+    "seconds": 295,
+    "separation_seconds": 60,
+    "invalid": 0
+  },
+  "spacing-5-0": {
+    "same_positions": true,
+    "success": true,
+    "landed": 2,
+    "seconds": 310,
+    "separation_seconds": 0,
+    "invalid": 0
+  },
+  "spacing-5-1": {
+    "same_positions": true,
+    "success": true,
+    "landed": 2,
+    "seconds": 310,
+    "separation_seconds": 0,
+    "invalid": 0
+  },
+  "speed-5-0": {
+    "same_positions": true,
+    "success": true,
+    "landed": 2,
+    "seconds": 310,
+    "separation_seconds": 0,
+    "invalid": 0
+  },
+  "speed-5-1": {
+    "same_positions": true,
+    "success": true,
+    "landed": 2,
+    "seconds": 310,
+    "separation_seconds": 0,
+    "invalid": 0
+  }
+}
