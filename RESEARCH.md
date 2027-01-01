@@ -46,6 +46,8 @@ atc-experiment --reevaluate outputs/individual-v1/dev-5-0
 
 Large files stay in ignored `atc-benchmark/outputs/individual-v1/`. Representative replay directories include `reference-dev` (safe deterministic), `speed-5-0` (safe model), `dev-5-0` (unsafe completion) and `dev-5-10` (timeout). Keep manifest, briefing, scenario and trace together with the request journal for offline audit.
 
+[Experiment A · Workload characterization](docs/research/workload-characterization/README.md) profiles the 16 benchmark scenarios and compares their structure with periodic evaluation v1 results.
+
 ## Experiment 001
 
 **Hypothesis.** One controller can land both arrivals safely within 1,500 simulated seconds. A completion objective should distinguish that trajectory from passive or incomplete runs even when legacy points are high.
