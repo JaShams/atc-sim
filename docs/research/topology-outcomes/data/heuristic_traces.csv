@@ -1,0 +1,9 @@
+scenario,initial_headings,observed_pairs,last_handoff_submission_sec,remaining_inside
+fixed_climb_pairs,D01=090 D02=270 D03=180,,540,D01 D02 D03
+fixed_climb_fork_pair,D01=180 D02=270 D03=090,D03|D07,440,D01 D02
+fixed_climb_chain,D01=090 D03=090,D01|D04 D01|D07 D03|D07,585,D01 D02 D03
+fixed_climb_hub,D01=270 D02=090 D03=000,D02|D08,530,D01
+fixed_level_pairs,D01=090 D02=270 D03=180,,540,D01 D02 D03
+fixed_level_fork_pair,D01=180 D02=270 D03=090,D03|D07,440,D01 D02
+fixed_level_chain,D01=090 D03=090,D01|D04 D01|D07 D03|D07,440,
+fixed_level_hub,D01=270 D02=090 D03=000,D02|D08,530,D01

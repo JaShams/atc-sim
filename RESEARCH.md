@@ -50,6 +50,8 @@ Large files stay in ignored `atc-benchmark/outputs/individual-v1/`. Representati
 
 [Experiment B · Matched conflict topologies](docs/research/conflict-topology/README.md) varies conflict structure at fixed volume, timing and pair exposure.
 
+[Experiment C · Controller outcomes](docs/research/topology-outcomes/README.md) compares four policies on the matched graphs and tests sensitivity to roster order and random seed.
+
 ## Experiment 001
 
 **Hypothesis.** One controller can land both arrivals safely within 1,500 simulated seconds. A completion objective should distinguish that trajectory from passive or incomplete runs even when legacy points are high.
