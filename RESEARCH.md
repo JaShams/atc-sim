@@ -4,6 +4,14 @@
 
 Change one independent variable at a time. Before comparing organizations, establish whether a single controller can complete a measurable task safely.
 
+## Autonomous intervention · ASU AIR
+
+[Gemma 4 31B safely completed 7/32 missions](docs/research/AUTONOMOUS.md), including 3/16 requiring intervention under the original clearance schedule. Its first speed command worked in 14/16 intervention cases when scripted clearances handled landing. Gemma also maneuvered in every case where the original clearance schedule alone worked.
+
+## Intervention decision · ASU AIR
+
+[Gemma 4 31B chose correctly in 31 of 32 cases](docs/research/INTERVENTION.md). It recognized all 16 cases where automatic guidance sufficed and selected a slowdown in 15 of 16 cases requiring intervention. One response was truncated. A simple closing-distance calculation scored 32/32. This measures a single choice between fixed plans, separate from the closed-loop campaign below.
+
 ## Individual controller campaign · decision record
 
 **Keep the next experiment at two aircraft.** The local Qwen 3.5 9B controller failed all eight development configurations. Each lost separation for 60 simulated seconds. Both stateless and one-step controllers passed the slower-follower and wider-spacing cases and failed the altered-altitude case. Replaying only their landing clearances reproduced all six held-out flight paths. Safe completion on these cases does not establish reliable conflict resolution.
