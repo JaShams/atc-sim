@@ -46,6 +46,10 @@ atc-experiment --reevaluate outputs/individual-v1/dev-5-0
 
 Large files stay in ignored `atc-benchmark/outputs/individual-v1/`. Representative replay directories include `reference-dev` (safe deterministic), `speed-5-0` (safe model), `dev-5-0` (unsafe completion) and `dev-5-10` (timeout). Keep manifest, briefing, scenario and trace together with the request journal for offline audit.
 
+## Workload and topology experiments
+
+The reports retain the original experiment revisions for provenance. This series was cherry-picked onto main after the individual controller campaign, so the integration commits have different IDs.
+
 [Experiment A · Workload characterization](docs/research/workload-characterization/README.md) profiles the 16 benchmark scenarios and compares their structure with periodic evaluation v1 results.
 
 [Experiment B · Matched conflict topologies](docs/research/conflict-topology/README.md) varies conflict structure at fixed volume, timing and pair exposure.
