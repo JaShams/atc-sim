@@ -4,6 +4,10 @@
 
 Change one independent variable at a time. Before comparing organizations, establish whether a single controller can complete a measurable task safely.
 
+## DeepSeek workload and geometry · ASU AIR
+
+[DeepSeek V4.1 Flash passed all four five-aircraft cases and three of four six-aircraft cases](docs/research/AIR_WORKLOAD.md). The original six-aircraft loss of separation did not recur in three new starting geometries. Each configuration was tested once.
+
 ## Autonomous intervention · ASU AIR
 
 [Gemma 4 31B safely completed 7/32 missions](docs/research/AUTONOMOUS.md), including 3/16 requiring intervention under the original clearance schedule. Its first speed command worked in 14/16 intervention cases when scripted clearances handled landing. Gemma also maneuvered in every case where the original clearance schedule alone worked.

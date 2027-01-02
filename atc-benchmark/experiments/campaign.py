@@ -155,7 +155,7 @@ class Local:
             raise Stop(type(e).__name__) from e
 
 
-def run(case="dev", interval=5, history=0, mode="model"):
+def run(case="dev", interval=5, history=0, mode="model", *, scenario_doc=None):
     name = f"{case}-{interval}-{history}" if mode == "model" else mode + "-" + case
     if mode == "calibration":
         name = mode
@@ -164,7 +164,12 @@ def run(case="dev", interval=5, history=0, mode="model"):
     config = json.loads((ROOT / "001.json").read_text())
     original = (ROOT / config["scenario"]).resolve()
     scenario = original
-    if case != "dev":
+    if scenario_doc is not None:
+        scenario = folder / (case + ".json")
+        save(scenario, scenario_doc)
+        config.update(scenario=scenario.name, experiment_id="experiment_005")
+        config["evaluation"]["arrival_count"] = len(scenario_doc["aircraft"])
+    elif case != "dev":
         doc = json.loads(original.read_text())
         cs, field, value = heldout()[case]
         next(a for a in doc["aircraft"] if a["callsign"] == cs)[field] = value

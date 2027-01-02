@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 from uuid import uuid4
 
+from ..capacity_evaluation import evaluate_capacity
 from ..environment import standard
 from ..evaluation import evaluate_arrivals
 from ..runtime import run_episode
@@ -18,15 +19,23 @@ from .run_scenario import BATCH_AGENTS, build_agent, build_manifest
 def reevaluate(directory: Path) -> dict:
     manifest = json.loads((directory / "manifest.json").read_text())
     config = manifest["experiment"]
+    with (directory / "trace.jsonl").open(encoding="utf-8") as trace:
+        rows = [json.loads(line) for line in trace]
+    options = dict(
+        rules=manifest["rules_config"],
+        tick_sec=manifest["tick_sec"],
+        max_duration_seconds=config["simulation"]["max_duration_seconds"],
+    )
+    if config.get("experiment_id") == "experiment_005":
+        count = config["evaluation"].get("arrival_count")
+        if type(count) is not int or not 2 <= count <= 6 or config["evaluation"] != {
+            "type": "arrival_completion_v1", "arrival_count": count
+        }:
+            raise ValueError("Unsupported capacity evaluator")
+        return evaluate_capacity(rows, arrival_count=count, **options)
     if config["evaluation"] != {"type": "arrival_completion_v1"}:
         raise ValueError("Unsupported evaluator")
-    with (directory / "trace.jsonl").open(encoding="utf-8") as trace:
-        return evaluate_arrivals(
-            [json.loads(line) for line in trace],
-            rules=manifest["rules_config"],
-            tick_sec=manifest["tick_sec"],
-            max_duration_seconds=config["simulation"]["max_duration_seconds"],
-        )
+    return evaluate_arrivals(rows, **options)
 
 
 def _validate(config: dict, tick: int) -> None:

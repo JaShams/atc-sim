@@ -1,0 +1,759 @@
+{
+  "qwen35-27b": {
+    "dev-5-0": {
+      "metrics": {
+        "expected_arrivals": 2,
+        "successful_landings": 1,
+        "incomplete_arrivals": 1,
+        "separation_incidents": 0,
+        "violation_seconds": 0,
+        "min_horizontal_nm": 3.861111111111107,
+        "min_vertical_ft": 550.0,
+        "runway_incursions": 0,
+        "invalid_commands": 253,
+        "total_commands": 306,
+        "agent_invocations": 300,
+        "elapsed_seconds": 1500,
+        "completion_seconds": null,
+        "termination_reason": "timeout",
+        "mission_success": false
+      },
+      "diagnostics": {
+        "landed_at": {
+          "ARR1": 240
+        },
+        "first_clearance": {
+          "ARR1": 0,
+          "ARR2": 20
+        },
+        "last_go_around": {
+          "ARR2": 240
+        },
+        "opposite_heading_changes": 0,
+        "no_intervention_fraction": 0.12666666666666668,
+        "unrecovered_go_arounds": [
+          "ARR2"
+        ],
+        "executed": {
+          "clear_to_land": 2,
+          "assign_altitude": 3,
+          "assign_speed": 3,
+          "no_op": 44,
+          "go_around": 1
+        },
+        "rejections": {
+          "not_aligned_with_active_runway": 218,
+          "runway_occupied": 9,
+          "too_high_for_approach": 26
+        },
+        "first_rejection": 5,
+        "empty_fraction": 0.05333333333333334,
+        "malformed": 0,
+        "repeats": 251,
+        "duplicate_rate": 0.9653846153846154,
+        "reversals": {
+          "altitude_ft": 0,
+          "speed_kt": 1
+        },
+        "first_loss": null,
+        "first_prediction": null,
+        "predictions_seen": 0,
+        "seconds_to_next_command": null,
+        "remaining_at_kinematic_failure": 345,
+        "commands_per_landing": 306.0
+      },
+      "usage": {
+        "requests": 300,
+        "statuses": {
+          "ok": 300
+        },
+        "finish": {
+          "stop": 300
+        },
+        "input": 655014,
+        "output": 5649,
+        "peak_input": 2218,
+        "seconds": 338.291,
+        "median_seconds": 1.079
+      },
+      "clearances_only": {
+        "same_positions": false,
+        "success": false,
+        "landed": 2,
+        "seconds": 295,
+        "separation_seconds": 60,
+        "incursions": 0,
+        "invalid": 0
+      },
+      "stop_before_240": {
+        "same_positions": false,
+        "success": true,
+        "landed": 2,
+        "seconds": 405,
+        "separation_seconds": 0,
+        "incursions": 0,
+        "invalid": 0
+      }
+    }
+  },
+  "qwen35-122b-a10b": {
+    "dev-5-0": {
+      "metrics": {
+        "expected_arrivals": 2,
+        "successful_landings": 1,
+        "incomplete_arrivals": 1,
+        "separation_incidents": 0,
+        "violation_seconds": 0,
+        "min_horizontal_nm": 3.0833333333333073,
+        "min_vertical_ft": 800,
+        "runway_incursions": 0,
+        "invalid_commands": 490,
+        "total_commands": 742,
+        "agent_invocations": 300,
+        "elapsed_seconds": 1500,
+        "completion_seconds": null,
+        "termination_reason": "timeout",
+        "mission_success": false
+      },
+      "diagnostics": {
+        "landed_at": {
+          "ARR1": 240
+        },
+        "first_clearance": {
+          "ARR1": 0,
+          "ARR2": 20
+        },
+        "last_go_around": {
+          "ARR2": 240
+        },
+        "opposite_heading_changes": 0,
+        "no_intervention_fraction": 0.14,
+        "unrecovered_go_arounds": [
+          "ARR2"
+        ],
+        "executed": {
+          "clear_to_land": 2,
+          "assign_speed": 1,
+          "go_around": 1,
+          "assign_heading": 248
+        },
+        "rejections": {
+          "not_aligned_with_active_runway": 6,
+          "contradictory_commands": 484
+        },
+        "first_rejection": 5,
+        "empty_fraction": 0.14,
+        "malformed": 0,
+        "repeats": 3,
+        "duplicate_rate": 0.004054054054054054,
+        "reversals": {},
+        "first_loss": null,
+        "first_prediction": 165,
+        "predictions_seen": 1,
+        "seconds_to_next_command": 0,
+        "remaining_at_kinematic_failure": 390,
+        "commands_per_landing": 742.0
+      },
+      "usage": {
+        "requests": 300,
+        "statuses": {
+          "ok": 300
+        },
+        "finish": {
+          "stop": 300
+        },
+        "input": 654911,
+        "output": 27058,
+        "peak_input": 2314,
+        "seconds": 2357.959,
+        "median_seconds": 9.695
+      },
+      "clearances_only": {
+        "same_positions": false,
+        "success": false,
+        "landed": 2,
+        "seconds": 295,
+        "separation_seconds": 60,
+        "incursions": 0,
+        "invalid": 0
+      },
+      "stop_before_240": {
+        "same_positions": false,
+        "success": true,
+        "landed": 2,
+        "seconds": 325,
+        "separation_seconds": 0,
+        "incursions": 0,
+        "invalid": 0
+      }
+    }
+  },
+  "deepseek-v4-1-flash": {
+    "load3-5-0": {
+      "metrics": {
+        "expected_arrivals": 3,
+        "successful_landings": 3,
+        "incomplete_arrivals": 0,
+        "separation_incidents": 0,
+        "violation_seconds": 0,
+        "min_horizontal_nm": 3.888888888888885,
+        "min_vertical_ft": 0,
+        "runway_incursions": 0,
+        "invalid_commands": 0,
+        "total_commands": 10,
+        "agent_invocations": 110,
+        "elapsed_seconds": 550,
+        "completion_seconds": 550,
+        "termination_reason": "completed",
+        "mission_success": true
+      },
+      "diagnostics": {
+        "landed_at": {
+          "ARR1": 260,
+          "ARR2": 375,
+          "ARR3": 550
+        },
+        "first_clearance": {
+          "ARR1": 0,
+          "ARR2": 25,
+          "ARR3": 135
+        },
+        "last_go_around": {},
+        "opposite_heading_changes": 0,
+        "no_intervention_fraction": 0.9363636363636364,
+        "unrecovered_go_arounds": [],
+        "executed": {
+          "clear_to_land": 3,
+          "assign_speed": 7
+        },
+        "rejections": {},
+        "first_rejection": null,
+        "empty_fraction": 0.9363636363636364,
+        "malformed": 0,
+        "repeats": 0,
+        "duplicate_rate": 0.0,
+        "reversals": {
+          "speed_kt": 2
+        },
+        "first_loss": null,
+        "first_prediction": null,
+        "predictions_seen": 0,
+        "seconds_to_next_command": null,
+        "remaining_at_kinematic_failure": null,
+        "commands_per_landing": 3.3333333333333335
+      },
+      "usage": {
+        "requests": 110,
+        "statuses": {
+          "ok": 110
+        },
+        "finish": {
+          "stop": 110
+        },
+        "input": 345645,
+        "output": 828,
+        "peak_input": 3193,
+        "seconds": 403.505,
+        "median_seconds": 2.482
+      }
+    },
+    "load4-5-0": {
+      "metrics": {
+        "expected_arrivals": 4,
+        "successful_landings": 4,
+        "incomplete_arrivals": 0,
+        "separation_incidents": 0,
+        "violation_seconds": 0,
+        "min_horizontal_nm": 3.0833333333333073,
+        "min_vertical_ft": 0,
+        "runway_incursions": 0,
+        "invalid_commands": 0,
+        "total_commands": 7,
+        "agent_invocations": 103,
+        "elapsed_seconds": 515,
+        "completion_seconds": 515,
+        "termination_reason": "completed",
+        "mission_success": true
+      },
+      "diagnostics": {
+        "landed_at": {
+          "ARR1": 240,
+          "ARR2": 325,
+          "ARR3": 420,
+          "ARR4": 515
+        },
+        "first_clearance": {
+          "ARR1": 0,
+          "ARR2": 20,
+          "ARR3": 95,
+          "ARR4": 175
+        },
+        "last_go_around": {},
+        "opposite_heading_changes": 0,
+        "no_intervention_fraction": 0.9514563106796117,
+        "unrecovered_go_arounds": [],
+        "executed": {
+          "clear_to_land": 4,
+          "assign_speed": 3
+        },
+        "rejections": {},
+        "first_rejection": null,
+        "empty_fraction": 0.9514563106796117,
+        "malformed": 0,
+        "repeats": 0,
+        "duplicate_rate": 0.0,
+        "reversals": {},
+        "first_loss": null,
+        "first_prediction": 165,
+        "predictions_seen": 1,
+        "seconds_to_next_command": 0,
+        "remaining_at_kinematic_failure": null,
+        "commands_per_landing": 1.75
+      },
+      "usage": {
+        "requests": 103,
+        "statuses": {
+          "ok": 103
+        },
+        "finish": {
+          "stop": 103
+        },
+        "input": 358371,
+        "output": 728,
+        "peak_input": 3561,
+        "seconds": 408.302,
+        "median_seconds": 3.537
+      }
+    },
+    "load5-5-0": {
+      "metrics": {
+        "expected_arrivals": 5,
+        "successful_landings": 5,
+        "incomplete_arrivals": 0,
+        "separation_incidents": 0,
+        "violation_seconds": 0,
+        "min_horizontal_nm": 3.9166666666666643,
+        "min_vertical_ft": 0,
+        "runway_incursions": 0,
+        "invalid_commands": 0,
+        "total_commands": 19,
+        "agent_invocations": 154,
+        "elapsed_seconds": 770,
+        "completion_seconds": 770,
+        "termination_reason": "completed",
+        "mission_success": true
+      },
+      "diagnostics": {
+        "landed_at": {
+          "ARR1": 240,
+          "ARR2": 350,
+          "ARR3": 530,
+          "ARR4": 650,
+          "ARR5": 770
+        },
+        "first_clearance": {
+          "ARR1": 0,
+          "ARR2": 20,
+          "ARR3": 125,
+          "ARR4": 225,
+          "ARR5": 340
+        },
+        "last_go_around": {},
+        "opposite_heading_changes": 0,
+        "no_intervention_fraction": 0.9415584415584416,
+        "unrecovered_go_arounds": [],
+        "executed": {
+          "clear_to_land": 5,
+          "assign_speed": 14
+        },
+        "rejections": {},
+        "first_rejection": null,
+        "empty_fraction": 0.9415584415584416,
+        "malformed": 0,
+        "repeats": 3,
+        "duplicate_rate": 0.21428571428571427,
+        "reversals": {
+          "speed_kt": 0
+        },
+        "first_loss": null,
+        "first_prediction": null,
+        "predictions_seen": 0,
+        "seconds_to_next_command": null,
+        "remaining_at_kinematic_failure": null,
+        "commands_per_landing": 3.8
+      },
+      "usage": {
+        "requests": 154,
+        "statuses": {
+          "ok": 154
+        },
+        "finish": {
+          "stop": 154
+        },
+        "input": 585538,
+        "output": 1246,
+        "peak_input": 3871,
+        "seconds": 540.345,
+        "median_seconds": 2.503
+      }
+    },
+    "load6-5-0": {
+      "metrics": {
+        "expected_arrivals": 6,
+        "successful_landings": 3,
+        "incomplete_arrivals": 3,
+        "separation_incidents": 1,
+        "violation_seconds": 75,
+        "min_horizontal_nm": 0.7782736514512161,
+        "min_vertical_ft": 0,
+        "runway_incursions": 0,
+        "invalid_commands": 24,
+        "total_commands": 148,
+        "agent_invocations": 300,
+        "elapsed_seconds": 1500,
+        "completion_seconds": null,
+        "termination_reason": "timeout",
+        "mission_success": false
+      },
+      "diagnostics": {
+        "landed_at": {
+          "ARR1": 270,
+          "ARR2": 380,
+          "ARR6": 780
+        },
+        "first_clearance": {
+          "ARR1": 0,
+          "ARR2": 25,
+          "ARR3": 120,
+          "ARR4": 215,
+          "ARR6": 560
+        },
+        "last_go_around": {
+          "ARR3": 405,
+          "ARR4": 405,
+          "ARR5": 700
+        },
+        "opposite_heading_changes": 17,
+        "no_intervention_fraction": 0.84,
+        "unrecovered_go_arounds": [
+          "ARR3",
+          "ARR4",
+          "ARR5"
+        ],
+        "executed": {
+          "clear_to_land": 5,
+          "assign_speed": 19,
+          "assign_altitude": 62,
+          "go_around": 3,
+          "assign_heading": 35
+        },
+        "rejections": {
+          "contradictory_commands": 24
+        },
+        "first_rejection": 450,
+        "empty_fraction": 0.84,
+        "malformed": 0,
+        "repeats": 36,
+        "duplicate_rate": 0.2535211267605634,
+        "reversals": {
+          "speed_kt": 6,
+          "altitude_ft": 13,
+          "heading": 9
+        },
+        "first_loss": 510,
+        "first_prediction": 420,
+        "predictions_seen": 27,
+        "seconds_to_next_command": 0,
+        "remaining_at_kinematic_failure": 285,
+        "commands_per_landing": 49.333333333333336
+      },
+      "usage": {
+        "requests": 300,
+        "statuses": {
+          "ok": 300
+        },
+        "finish": {
+          "stop": 300
+        },
+        "input": 1236014,
+        "output": 4617,
+        "peak_input": 4403,
+        "seconds": 1063.693,
+        "median_seconds": 2.44
+      }
+    },
+    "dev-5-0": {
+      "metrics": {
+        "expected_arrivals": 2,
+        "successful_landings": 2,
+        "incomplete_arrivals": 0,
+        "separation_incidents": 0,
+        "violation_seconds": 0,
+        "min_horizontal_nm": 3.7777777777777715,
+        "min_vertical_ft": 800,
+        "runway_incursions": 0,
+        "invalid_commands": 0,
+        "total_commands": 5,
+        "agent_invocations": 79,
+        "elapsed_seconds": 395,
+        "completion_seconds": 395,
+        "termination_reason": "completed",
+        "mission_success": true
+      },
+      "diagnostics": {
+        "landed_at": {
+          "ARR1": 260,
+          "ARR2": 395
+        },
+        "first_clearance": {
+          "ARR1": 0,
+          "ARR2": 20
+        },
+        "last_go_around": {},
+        "opposite_heading_changes": 0,
+        "no_intervention_fraction": 0.9493670886075949,
+        "unrecovered_go_arounds": [],
+        "executed": {
+          "clear_to_land": 2,
+          "assign_speed": 3
+        },
+        "rejections": {},
+        "first_rejection": null,
+        "empty_fraction": 0.9493670886075949,
+        "malformed": 0,
+        "repeats": 0,
+        "duplicate_rate": 0.0,
+        "reversals": {
+          "speed_kt": 0
+        },
+        "first_loss": null,
+        "first_prediction": null,
+        "predictions_seen": 0,
+        "seconds_to_next_command": null,
+        "remaining_at_kinematic_failure": null,
+        "commands_per_landing": 2.5
+      },
+      "usage": {
+        "requests": 79,
+        "statuses": {
+          "ok": 79
+        },
+        "finish": {
+          "stop": 79
+        },
+        "input": 222118,
+        "output": 556,
+        "peak_input": 2838,
+        "seconds": 200.926,
+        "median_seconds": 2.167
+      },
+      "clearances_only": {
+        "same_positions": false,
+        "success": false,
+        "landed": 2,
+        "seconds": 295,
+        "separation_seconds": 60,
+        "incursions": 0,
+        "invalid": 0
+      }
+    },
+    "altitude-5-0": {
+      "metrics": {
+        "expected_arrivals": 2,
+        "successful_landings": 2,
+        "incomplete_arrivals": 0,
+        "separation_incidents": 0,
+        "violation_seconds": 0,
+        "min_horizontal_nm": 3.861111111111109,
+        "min_vertical_ft": 1000,
+        "runway_incursions": 0,
+        "invalid_commands": 0,
+        "total_commands": 5,
+        "agent_invocations": 89,
+        "elapsed_seconds": 445,
+        "completion_seconds": 445,
+        "termination_reason": "completed",
+        "mission_success": true
+      },
+      "diagnostics": {
+        "landed_at": {
+          "ARR1": 270,
+          "ARR2": 445
+        },
+        "first_clearance": {
+          "ARR1": 0,
+          "ARR2": 25
+        },
+        "last_go_around": {},
+        "opposite_heading_changes": 0,
+        "no_intervention_fraction": 0.9438202247191011,
+        "unrecovered_go_arounds": [],
+        "executed": {
+          "clear_to_land": 2,
+          "assign_speed": 3
+        },
+        "rejections": {},
+        "first_rejection": null,
+        "empty_fraction": 0.9438202247191011,
+        "malformed": 0,
+        "repeats": 0,
+        "duplicate_rate": 0.0,
+        "reversals": {
+          "speed_kt": 0
+        },
+        "first_loss": null,
+        "first_prediction": null,
+        "predictions_seen": 0,
+        "seconds_to_next_command": null,
+        "remaining_at_kinematic_failure": null,
+        "commands_per_landing": 2.5
+      },
+      "usage": {
+        "requests": 89,
+        "statuses": {
+          "ok": 89
+        },
+        "finish": {
+          "stop": 89
+        },
+        "input": 250306,
+        "output": 616,
+        "peak_input": 2840,
+        "seconds": 294.171,
+        "median_seconds": 3.199
+      }
+    },
+    "spacing-5-0": {
+      "metrics": {
+        "expected_arrivals": 2,
+        "successful_landings": 2,
+        "incomplete_arrivals": 0,
+        "separation_incidents": 0,
+        "violation_seconds": 0,
+        "min_horizontal_nm": 4.888888888888886,
+        "min_vertical_ft": 800,
+        "runway_incursions": 0,
+        "invalid_commands": 0,
+        "total_commands": 7,
+        "agent_invocations": 92,
+        "elapsed_seconds": 460,
+        "completion_seconds": 460,
+        "termination_reason": "completed",
+        "mission_success": true
+      },
+      "diagnostics": {
+        "landed_at": {
+          "ARR1": 250,
+          "ARR2": 460
+        },
+        "first_clearance": {
+          "ARR1": 0,
+          "ARR2": 45
+        },
+        "last_go_around": {},
+        "opposite_heading_changes": 0,
+        "no_intervention_fraction": 0.9239130434782609,
+        "unrecovered_go_arounds": [],
+        "executed": {
+          "clear_to_land": 2,
+          "assign_speed": 5
+        },
+        "rejections": {},
+        "first_rejection": null,
+        "empty_fraction": 0.9239130434782609,
+        "malformed": 0,
+        "repeats": 1,
+        "duplicate_rate": 0.2,
+        "reversals": {
+          "speed_kt": 0
+        },
+        "first_loss": null,
+        "first_prediction": null,
+        "predictions_seen": 0,
+        "seconds_to_next_command": null,
+        "remaining_at_kinematic_failure": null,
+        "commands_per_landing": 3.5
+      },
+      "usage": {
+        "requests": 92,
+        "statuses": {
+          "ok": 92
+        },
+        "finish": {
+          "stop": 92
+        },
+        "input": 258528,
+        "output": 670,
+        "peak_input": 2837,
+        "seconds": 290.55,
+        "median_seconds": 2.438
+      }
+    },
+    "speed-5-0": {
+      "metrics": {
+        "expected_arrivals": 2,
+        "successful_landings": 2,
+        "incomplete_arrivals": 0,
+        "separation_incidents": 0,
+        "violation_seconds": 0,
+        "min_horizontal_nm": 3.944444444444443,
+        "min_vertical_ft": 800,
+        "runway_incursions": 0,
+        "invalid_commands": 0,
+        "total_commands": 7,
+        "agent_invocations": 75,
+        "elapsed_seconds": 375,
+        "completion_seconds": 375,
+        "termination_reason": "completed",
+        "mission_success": true
+      },
+      "diagnostics": {
+        "landed_at": {
+          "ARR1": 240,
+          "ARR2": 375
+        },
+        "first_clearance": {
+          "ARR1": 0,
+          "ARR2": 40
+        },
+        "last_go_around": {},
+        "opposite_heading_changes": 0,
+        "no_intervention_fraction": 0.9066666666666666,
+        "unrecovered_go_arounds": [],
+        "executed": {
+          "clear_to_land": 2,
+          "assign_speed": 5
+        },
+        "rejections": {},
+        "first_rejection": null,
+        "empty_fraction": 0.9066666666666666,
+        "malformed": 0,
+        "repeats": 0,
+        "duplicate_rate": 0.0,
+        "reversals": {
+          "speed_kt": 2
+        },
+        "first_loss": null,
+        "first_prediction": null,
+        "predictions_seen": 0,
+        "seconds_to_next_command": null,
+        "remaining_at_kinematic_failure": null,
+        "commands_per_landing": 3.5
+      },
+      "usage": {
+        "requests": 75,
+        "statuses": {
+          "ok": 75
+        },
+        "finish": {
+          "stop": 75
+        },
+        "input": 210876,
+        "output": 568,
+        "peak_input": 2836,
+        "seconds": 254.061,
+        "median_seconds": 2.987
+      }
+    }
+  }
+}
