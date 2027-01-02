@@ -52,6 +52,7 @@ def compare(folder):
         landed=m["successful_landings"],
         seconds=m["elapsed_seconds"],
         separation_seconds=m["violation_seconds"],
+        incursions=m["runway_incursions"],
         invalid=m["invalid_commands"],
     )
 
